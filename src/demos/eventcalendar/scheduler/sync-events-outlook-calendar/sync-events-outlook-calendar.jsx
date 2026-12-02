@@ -81,7 +81,10 @@ function App() {
           setEvents(events);
           setLoading(false);
         })
-        .catch(onError);
+        .catch((error) => {
+          setLoading(false);
+          onError(error);
+        });
     };
 
     const onSignedOut = () => {
@@ -128,7 +131,10 @@ function App() {
             setLoading(false);
             setEvents((oldEvents) => [...oldEvents, ...events]);
           })
-          .catch(onError);
+          .catch((error) => {
+            setLoading(false);
+            onError(error);
+          });
       } else {
         setCalendarIds((calIds) => calIds.filter((item) => item !== calendarId));
         setEvents((oldEvents) => oldEvents.filter((item) => item.outlookCalendarId !== calendarId));
@@ -179,7 +185,10 @@ function App() {
               setLoading(false);
               setEvents(events);
             })
-            .catch(onError);
+            .catch((error) => {
+              setLoading(false);
+              onError(error);
+            });
         }
       }, 200);
     },
