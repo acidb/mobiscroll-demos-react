@@ -1,6 +1,5 @@
 import { Eventcalendar, setOptions, Toast /* localeImport */ } from '@mobiscroll/react';
-import { useCallback, useState } from 'react';
-import { dyndatetime } from '../../../../dyndatetime';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import './24-hour-manufacturing-shift-rota-planning.css';
 
 setOptions({
@@ -17,6 +16,13 @@ const shifts = {
   afternoon: { startHour: 14, endHour: 22, title: 'Afternoon Shift', color: afternoonColor },
   night: { startHour: 22, endHour: 6, nextDay: true, title: 'Night Shift', color: nightColor },
 };
+
+// Crews working the morning, afternoon and night shift, rotating every 3 days
+const crewRotations = [
+  ['A', 'B', 'C'],
+  ['C', 'A', 'B'],
+  ['B', 'C', 'A'],
+];
 
 const getShiftByHour = (hour) => {
   if (hour >= 6 && hour < 14) {
@@ -57,153 +63,38 @@ const getTitle = (startHours) => getShiftByHour(startHours).title;
 
 const getColor = (startHours) => getShiftByHour(startHours).color;
 
-const initialEvents = [
-  { id: 1, resource: 'A', title: 'Morning Shift', start: dyndatetime('y,m,d-6,6'), end: dyndatetime('y,m,d-6,14'), color: morningColor },
-  {
-    id: 2,
-    resource: 'B',
-    title: 'Afternoon Shift',
-    start: dyndatetime('y,m,d-6,14'),
-    end: dyndatetime('y,m,d-6,22'),
-    color: afternoonColor,
-  },
-  { id: 3, resource: 'C', title: 'Night Shift', start: dyndatetime('y,m,d-6,22'), end: dyndatetime('y,m,d-5,6'), color: nightColor },
-  { id: 4, resource: 'A', title: 'Morning Shift', start: dyndatetime('y,m,d-5,6'), end: dyndatetime('y,m,d-5,14'), color: morningColor },
-  {
-    id: 5,
-    resource: 'B',
-    title: 'Afternoon Shift',
-    start: dyndatetime('y,m,d-5,14'),
-    end: dyndatetime('y,m,d-5,22'),
-    color: afternoonColor,
-  },
-  { id: 6, resource: 'C', title: 'Night Shift', start: dyndatetime('y,m,d-5,22'), end: dyndatetime('y,m,d-4,6'), color: nightColor },
-  //<hide-comment>
-  { id: 7, resource: 'A', title: 'Morning Shift', start: dyndatetime('y,m,d-4,6'), end: dyndatetime('y,m,d-4,14'), color: morningColor },
-  {
-    id: 8,
-    resource: 'B',
-    title: 'Afternoon Shift',
-    start: dyndatetime('y,m,d-4,14'),
-    end: dyndatetime('y,m,d-4,22'),
-    color: afternoonColor,
-  },
-  { id: 9, resource: 'C', title: 'Night Shift', start: dyndatetime('y,m,d-4,22'), end: dyndatetime('y,m,d-3,6'), color: nightColor },
-  { id: 10, resource: 'C', title: 'Morning Shift', start: dyndatetime('y,m,d-3,6'), end: dyndatetime('y,m,d-3,14'), color: morningColor },
-  {
-    id: 11,
-    resource: 'A',
-    title: 'Afternoon Shift',
-    start: dyndatetime('y,m,d-3,14'),
-    end: dyndatetime('y,m,d-3,22'),
-    color: afternoonColor,
-  },
-  { id: 12, resource: 'B', title: 'Night Shift', start: dyndatetime('y,m,d-3,22'), end: dyndatetime('y,m,d-2,6'), color: nightColor },
-  { id: 13, resource: 'C', title: 'Morning Shift', start: dyndatetime('y,m,d-2,6'), end: dyndatetime('y,m,d-2,14'), color: morningColor },
-  {
-    id: 14,
-    resource: 'A',
-    title: 'Afternoon Shift',
-    start: dyndatetime('y,m,d-2,14'),
-    end: dyndatetime('y,m,d-2,22'),
-    color: afternoonColor,
-  },
-  { id: 15, resource: 'B', title: 'Night Shift', start: dyndatetime('y,m,d-2,22'), end: dyndatetime('y,m,d-1,6'), color: nightColor },
-  { id: 16, resource: 'C', title: 'Morning Shift', start: dyndatetime('y,m,d-1,6'), end: dyndatetime('y,m,d-1,14'), color: morningColor },
-  {
-    id: 17,
-    resource: 'A',
-    title: 'Afternoon Shift',
-    start: dyndatetime('y,m,d-1,14'),
-    end: dyndatetime('y,m,d-1,22'),
-    color: afternoonColor,
-  },
-  { id: 18, resource: 'B', title: 'Night Shift', start: dyndatetime('y,m,d-1,22'), end: dyndatetime('y,m,d,6'), color: nightColor },
-  { id: 19, resource: 'B', title: 'Morning Shift', start: dyndatetime('y,m,d,6'), end: dyndatetime('y,m,d,14'), color: morningColor },
-  { id: 20, resource: 'C', title: 'Afternoon Shift', start: dyndatetime('y,m,d,14'), end: dyndatetime('y,m,d,22'), color: afternoonColor },
-  { id: 21, resource: 'A', title: 'Night Shift', start: dyndatetime('y,m,d,22'), end: dyndatetime('y,m,d+1,6'), color: nightColor },
-  { id: 22, resource: 'B', title: 'Morning Shift', start: dyndatetime('y,m,d+1,6'), end: dyndatetime('y,m,d+1,14'), color: morningColor },
-  {
-    id: 23,
-    resource: 'C',
-    title: 'Afternoon Shift',
-    start: dyndatetime('y,m,d+1,14'),
-    end: dyndatetime('y,m,d+1,22'),
-    color: afternoonColor,
-  },
-  { id: 24, resource: 'A', title: 'Night Shift', start: dyndatetime('y,m,d+1,22'), end: dyndatetime('y,m,d+2,6'), color: nightColor },
-  { id: 25, resource: 'B', title: 'Morning Shift', start: dyndatetime('y,m,d+2,6'), end: dyndatetime('y,m,d+2,14'), color: morningColor },
-  {
-    id: 26,
-    resource: 'C',
-    title: 'Afternoon Shift',
-    start: dyndatetime('y,m,d+2,14'),
-    end: dyndatetime('y,m,d+2,22'),
-    color: afternoonColor,
-  },
-  { id: 27, resource: 'A', title: 'Night Shift', start: dyndatetime('y,m,d+2,22'), end: dyndatetime('y,m,d+3,6'), color: nightColor },
-  { id: 28, resource: 'A', title: 'Morning Shift', start: dyndatetime('y,m,d+3,6'), end: dyndatetime('y,m,d+3,14'), color: morningColor },
-  {
-    id: 29,
-    resource: 'B',
-    title: 'Afternoon Shift',
-    start: dyndatetime('y,m,d+3,14'),
-    end: dyndatetime('y,m,d+3,22'),
-    color: afternoonColor,
-  },
-  { id: 30, resource: 'C', title: 'Night Shift', start: dyndatetime('y,m,d+3,22'), end: dyndatetime('y,m,d+4,6'), color: nightColor },
-  { id: 31, resource: 'A', title: 'Morning Shift', start: dyndatetime('y,m,d+4,6'), end: dyndatetime('y,m,d+4,14'), color: morningColor },
-  {
-    id: 32,
-    resource: 'B',
-    title: 'Afternoon Shift',
-    start: dyndatetime('y,m,d+4,14'),
-    end: dyndatetime('y,m,d+4,22'),
-    color: afternoonColor,
-  },
-  { id: 33, resource: 'C', title: 'Night Shift', start: dyndatetime('y,m,d+4,22'), end: dyndatetime('y,m,d+5,6'), color: nightColor },
-  { id: 34, resource: 'A', title: 'Morning Shift', start: dyndatetime('y,m,d+5,6'), end: dyndatetime('y,m,d+5,14'), color: morningColor },
-  {
-    id: 35,
-    resource: 'B',
-    title: 'Afternoon Shift',
-    start: dyndatetime('y,m,d+5,14'),
-    end: dyndatetime('y,m,d+5,22'),
-    color: afternoonColor,
-  },
-  { id: 36, resource: 'C', title: 'Night Shift', start: dyndatetime('y,m,d+5,22'), end: dyndatetime('y,m,d+6,6'), color: nightColor },
-  { id: 37, resource: 'C', title: 'Morning Shift', start: dyndatetime('y,m,d+6,6'), end: dyndatetime('y,m,d+6,14'), color: morningColor },
-  {
-    id: 38,
-    resource: 'B',
-    title: 'Afternoon Shift',
-    start: dyndatetime('y,m,d+6,14'),
-    end: dyndatetime('y,m,d+6,22'),
-    color: afternoonColor,
-  },
-  { id: 39, resource: 'A', title: 'Night Shift', start: dyndatetime('y,m,d+6,22'), end: dyndatetime('y,m,d+7,6'), color: nightColor },
-  { id: 40, resource: 'C', title: 'Morning Shift', start: dyndatetime('y,m,d+7,6'), end: dyndatetime('y,m,d+7,14'), color: morningColor },
-  {
-    id: 41,
-    resource: 'B',
-    title: 'Afternoon Shift',
-    start: dyndatetime('y,m,d+7,14'),
-    end: dyndatetime('y,m,d+7,22'),
-    color: afternoonColor,
-  },
-  { id: 42, resource: 'A', title: 'Night Shift', start: dyndatetime('y,m,d+7,22'), end: dyndatetime('y,m,d+8,6'), color: nightColor },
-  { id: 43, resource: 'C', title: 'Morning Shift', start: dyndatetime('y,m,d+8,6'), end: dyndatetime('y,m,d+8,14'), color: morningColor },
-  {
-    id: 44,
-    resource: 'B',
-    title: 'Afternoon Shift',
-    start: dyndatetime('y,m,d+8,14'),
-    end: dyndatetime('y,m,d+8,22'),
-    color: afternoonColor,
-  },
-  { id: 45, resource: 'A', title: 'Night Shift', start: dyndatetime('y,m,d+8,22'), end: dyndatetime('y,m,d+9,6'), color: nightColor },
-  //</hide-comment>
-];
+// Returns the midnight of the day column a time belongs to, since the columns run from 06:00 to 06:00
+const getShiftDay = (date) => {
+  const day = new Date(date);
+  if (day.getHours() < 6) {
+    day.setDate(day.getDate() - 1);
+  }
+  day.setHours(0, 0, 0, 0);
+  return day;
+};
+
+const getMidnight = (date) => {
+  const day = new Date(date);
+  day.setHours(0, 0, 0, 0);
+  return day;
+};
+
+const generateShifts = (day) => {
+  const dayNr = Math.floor(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 864e5);
+  const crews = crewRotations[Math.floor(dayNr / 3) % 3];
+  return ['morning', 'afternoon', 'night'].map((key, i) => {
+    const start = new Date(day);
+    start.setHours(shifts[key].startHour, 0, 0, 0);
+    return {
+      id: key + '-' + day.toISOString(),
+      resource: crews[i],
+      title: shifts[key].title,
+      start: start,
+      end: calculateEnd(start),
+      color: shifts[key].color,
+    };
+  });
+};
 
 const resources = [
   { id: 'A', name: 'Crew A' },
@@ -223,15 +114,66 @@ const view = {
 };
 
 function App() {
-  const [myEvents, setMyEvents] = useState(initialEvents);
-  const [colors, setColors] = useState([]);
-  const [redResources, setRedResources] = useState({});
+  const [myEvents, setMyEvents] = useState([]);
+  const [visibleDays, setVisibleDays] = useState(null);
   const [draggedEventStart, setDraggedEventStart] = useState(null);
   const [draggedEventEnd, setDraggedEventEnd] = useState(null);
   const [draggedEventResource, setDraggedEventResource] = useState(null);
   const [availableSlotOnHover, setAvailableSlotOnHover] = useState(null);
   const [isToastOpen, setToastOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const generatedDays = useRef({});
+
+  // Collects the crews without a shift on the visible days and highlights their columns in red
+  const { crewsWithoutShift, missingShiftColors } = useMemo(() => {
+    const crewsWithoutShift = {};
+    const missingShiftColors = [];
+    if (visibleDays) {
+      const covered = {};
+      myEvents.forEach((event) => {
+        covered[event.resource + getShiftDay(event.start).toISOString()] = true;
+      });
+      for (const day = new Date(visibleDays.firstDay); day < visibleDays.lastDay; day.setDate(day.getDate() + 1)) {
+        for (const resource of resources) {
+          const key = resource.id + day.toISOString();
+          if (!covered[key]) {
+            const colorStart = new Date(day);
+            colorStart.setHours(6, 0, 0, 0);
+            const colorEnd = new Date(colorStart);
+            colorEnd.setDate(colorEnd.getDate() + 1);
+            crewsWithoutShift[key] = true;
+            missingShiftColors.push({ start: colorStart, end: colorEnd, background: '#ffdbd280', resource: resource.id });
+          }
+        }
+      }
+    }
+    return { crewsWithoutShift, missingShiftColors };
+  }, [myEvents, visibleDays]);
+
+  const colors = useMemo(
+    () => (availableSlotOnHover ? [...missingShiftColors, availableSlotOnHover] : missingShiftColors),
+    [missingShiftColors, availableSlotOnHover],
+  );
+
+  // Generates the sample shifts for the visible days that were not visited before
+  const handlePageLoading = useCallback((args) => {
+    setTimeout(() => {
+      const firstDay = getMidnight(args.firstDay);
+      const lastDay = getMidnight(args.lastDay);
+      const newShifts = [];
+      for (const day = new Date(firstDay); day < lastDay; day.setDate(day.getDate() + 1)) {
+        const key = day.toISOString();
+        if (!generatedDays.current[key]) {
+          generatedDays.current[key] = true;
+          newShifts.push(...generateShifts(day));
+        }
+      }
+      if (newShifts.length) {
+        setMyEvents((prev) => [...prev, ...newShifts]);
+      }
+      setVisibleDays({ firstDay, lastDay });
+    });
+  }, []);
 
   const getAvailableSlots = useCallback(
     (resourceId, dayStart) => {
@@ -262,59 +204,33 @@ function App() {
     [myEvents],
   );
 
-  const clearColorsForResource = useCallback((currentColors, resourceId, date) => {
-    const base = new Date(date);
-    base.setHours(0, 0, 0, 0);
-    const baseTime = +base;
-    return currentColors.filter((c) => {
-      if (c.resource === resourceId) {
-        const cDate = new Date(c.start);
-        cDate.setHours(0, 0, 0, 0);
-        if (+cDate === baseTime) {
-          const hour = new Date(c.start).getHours();
-          if (hour === 6 || hour === 14 || hour === 22) {
-            return false;
-          }
-        }
-      }
-      return true;
-    });
-  }, []);
-
   const handleCellHoverIn = useCallback(
     (args) => {
-      const hoveredDate = new Date(args.date);
-      const shift = getShiftByHour(hoveredDate.getHours());
-      if (!shift) return;
-
-      const dayStart = new Date(args.date);
+      const shift = getShiftByHour(new Date(args.date).getHours());
+      const dayStart = getShiftDay(args.date);
       dayStart.setHours(6, 0, 0, 0);
       const availableSlots = getAvailableSlots(args.resource.id, dayStart);
       const slotKey = Object.keys(availableSlots).find((key) => availableSlots[key] && shifts[key].startHour === shift.startHour);
       if (slotKey) {
         const startTime = new Date(dayStart);
         startTime.setHours(shifts[slotKey].startHour, 0, 0, 0);
-        const endTime = new Date(+startTime + 8 * 60 * 60 * 1000 - 1);
-        const slot = {
+        setAvailableSlotOnHover({
           background: '#c1ffe180',
           cssClass: 'available-slot mbsc-font-icon mbsc-icon-plus',
           start: +startTime + 1,
-          end: endTime,
+          end: new Date(+startTime + 8 * 60 * 60 * 1000 - 1),
           resource: args.resource.id,
-        };
-        setAvailableSlotOnHover(slot);
-        setColors((prev) => [...prev, slot]);
+        });
+      } else {
+        setAvailableSlotOnHover(null);
       }
     },
     [getAvailableSlots],
   );
 
   const handleCellHoverOut = useCallback(() => {
-    if (availableSlotOnHover) {
-      setColors((prev) => prev.filter((c) => c !== availableSlotOnHover));
-      setAvailableSlotOnHover(null);
-    }
-  }, [availableSlotOnHover]);
+    setAvailableSlotOnHover(null);
+  }, []);
 
   const handleEventCreate = useCallback(
     (args) => {
@@ -334,33 +250,14 @@ function App() {
         setToastOpen(true);
         return false;
       }
-      setColors((prev) => clearColorsForResource(prev, event.resource, event.start));
-      const day = new Date(event.start);
-      day.setHours(0, 0, 0, 0);
-      setRedResources((prev) => ({ ...prev, [event.resource + day.toISOString()]: false }));
       setAvailableSlotOnHover(null);
       setMyEvents((prev) => [...prev, event]);
     },
-    [myEvents, clearColorsForResource],
+    [myEvents],
   );
-
-  const handleEventClick = useCallback(() => {
-    setToastMessage('Already assigned');
-    setToastOpen(true);
-  }, []);
 
   const handleEventDelete = useCallback((args) => {
     setMyEvents((prev) => prev.filter((e) => e.id !== args.event.id));
-    const colorStart = new Date(args.event.start);
-    colorStart.setHours(6, 0, 0, 0);
-    const colorEnd = new Date(args.event.start);
-    colorEnd.setDate(colorEnd.getDate() + 1);
-    colorEnd.setHours(6, 0, 0, 0);
-    setColors((prev) => [...prev, { start: colorStart, end: colorEnd, background: '#ffdbd280', resource: args.event.resource }]);
-    const resource = args.event.resource;
-    const day = new Date(args.event.start);
-    day.setHours(0, 0, 0, 0);
-    setRedResources((prev) => ({ ...prev, [resource + day.toISOString()]: true }));
     setToastMessage(args.event.title + ' deleted');
     setToastOpen(true);
   }, []);
@@ -434,22 +331,11 @@ function App() {
         }
       }
 
-      setColors((prev) => clearColorsForResource(prev, event.resource, event.start));
-      const day = new Date(event.start);
-      day.setHours(0, 0, 0, 0);
-      setRedResources((prev) => ({ ...prev, [event.resource + day.toISOString()]: false }));
-      if (!conflicts.length && event.resource !== draggedEventResource) {
-        const colorEnd = new Date(dayStart);
-        colorEnd.setDate(colorEnd.getDate() + 1);
-        colorEnd.setHours(6, 0, 0, 0);
-        setColors((prev) => [...prev, { start: dayStart, resource: args.oldEvent.resource, background: '#ffdbd280', end: colorEnd }]);
-        setRedResources((prev) => ({ ...prev, [args.oldEvent.resource + day.toISOString()]: true }));
-      }
       setDraggedEventStart(null);
       setDraggedEventEnd(null);
       setDraggedEventResource(null);
     },
-    [myEvents, draggedEventStart, draggedEventEnd, draggedEventResource, clearColorsForResource],
+    [myEvents, draggedEventStart, draggedEventEnd, draggedEventResource],
   );
 
   const extendDefaultEvent = useCallback((args) => {
@@ -468,12 +354,12 @@ function App() {
 
   const customResource = useCallback(
     (res, day) => {
-      const style = redResources[res.id + day.toISOString()]
+      const style = crewsWithoutShift[res.id + day.toISOString()]
         ? { color: '#53000080', background: '#ffdbd280', margin: '-0.5em', padding: '0.5em' }
         : {};
       return <div style={style}>{res.name}</div>;
     },
-    [redResources],
+    [crewsWithoutShift],
   );
 
   const handleToastClose = useCallback(() => {
@@ -495,10 +381,10 @@ function App() {
         eventDelete={true}
         eventOverlap={false}
         extendDefaultEvent={extendDefaultEvent}
+        onPageLoading={handlePageLoading}
         onCellHoverIn={handleCellHoverIn}
         onCellHoverOut={handleCellHoverOut}
         onEventCreate={handleEventCreate}
-        onEventClick={handleEventClick}
         onEventDelete={handleEventDelete}
         onEventDragStart={handleEventDragStart}
         onEventUpdateFailed={handleEventUpdateFailed}

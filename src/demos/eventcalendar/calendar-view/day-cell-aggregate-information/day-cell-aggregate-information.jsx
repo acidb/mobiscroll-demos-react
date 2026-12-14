@@ -232,8 +232,8 @@ function App() {
   );
 
   const getStressLevel = useCallback((nrEvents) => {
-    let emoji = '';
-    let color = '';
+    let emoji;
+    let color;
 
     if (nrEvents < 1) {
       emoji = '';

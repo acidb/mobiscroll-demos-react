@@ -122,7 +122,7 @@ function App() {
 
   const getData = useCallback(
     (region, division) => {
-      let arr = [];
+      let arr;
 
       if (division) {
         arr = subdivisions[division];
