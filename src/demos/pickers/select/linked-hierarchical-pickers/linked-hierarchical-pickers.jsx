@@ -174,7 +174,7 @@ function App() {
               placeholder="Please select..."
               onChange={divChange}
             />
-            <Select data={subData} touchUi={false} disabled={subDisabled} label="Subivision" placeholder="Please select..." />
+            <Select data={subData} touchUi={false} disabled={subDisabled} label="Subdivision" placeholder="Please select..." />
           </div>
         </div>
       </div>
