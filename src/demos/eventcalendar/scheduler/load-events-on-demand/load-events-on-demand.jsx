@@ -26,26 +26,22 @@ function App() {
     const month = args.month.getMonth();
     const day = args.firstDay.getDate();
 
-    getJson(
-      'https://trial.mobiscroll.com/weeklyevents/?year=' + year + '&month=' + month + '&day=' + day,
-      (data) => {
-        const newEvents = [];
+    getJson('https://node.mobiscroll.com/trial/weeklyevents/?year=' + year + '&month=' + month + '&day=' + day, (data) => {
+      const newEvents = [];
 
-        for (const value of data) {
-          newEvents.push({
-            start: value.start,
-            end: value.end || '',
-            allDay: value.allDay,
-            title: value.title,
-            color: value.color,
-          });
-        }
+      for (const value of data) {
+        newEvents.push({
+          start: value.start,
+          end: value.end || '',
+          allDay: value.allDay,
+          title: value.title,
+          color: value.color,
+        });
+      }
 
-        setEvents(newEvents);
-        setToastOpen(true);
-      },
-      'jsonp',
-    );
+      setEvents(newEvents);
+      setToastOpen(true);
+    });
   }, []);
 
   return (

@@ -69,13 +69,9 @@ function App() {
   );
 
   useEffect(() => {
-    getJson(
-      'https://trial.mobiscroll.com/events-variable-height/',
-      (events) => {
-        setEvents(events);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/events-variable-height/', (events) => {
+      setEvents(events);
+    });
   }, []);
 
   return (

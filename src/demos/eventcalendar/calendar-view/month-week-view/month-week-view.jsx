@@ -14,13 +14,9 @@ function App() {
   const threeWeekView = useMemo(() => ({ calendar: { type: 'week', size: 3 } }), []);
 
   useEffect(() => {
-    getJson(
-      'https://trial.mobiscroll.com/events/?vers=5',
-      (events) => {
-        setEvents(events);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/events/?vers=5', (events) => {
+      setEvents(events);
+    });
   }, []);
 
   return (

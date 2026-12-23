@@ -161,13 +161,9 @@ function App() {
   );
 
   useEffect(() => {
-    getJson(
-      'https://trial.mobiscroll.com/timeline-zoom-events/',
-      (events) => {
-        setEvents(events);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/timeline-zoom-events/', (events) => {
+      setEvents(events);
+    });
   }, []);
 
   return (

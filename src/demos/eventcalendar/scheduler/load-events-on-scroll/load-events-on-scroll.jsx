@@ -55,7 +55,7 @@ function App() {
     const end = formatDate('YYYY-MM-DDTHH:mm:ss', args.viewEnd);
 
     getJson(
-      'https://trial.mobiscroll.com/load-data-scroll/?start=' +
+      'https://node.mobiscroll.com/trial/load-data-scroll/?start=' +
         start +
         '&end=' +
         end +
@@ -67,7 +67,6 @@ function App() {
         setEvents(data.events);
         setToastOpen(true);
       },
-      'jsonp',
     );
   }, []);
 

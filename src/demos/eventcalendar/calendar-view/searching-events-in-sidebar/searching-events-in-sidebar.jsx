@@ -25,14 +25,10 @@ function App() {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       if (searchText.length > 0) {
-        getJson(
-          'https://trial.mobiscroll.com/searchevents/?text=' + searchText,
-          (data) => {
-            setListEvents(data);
-            setDisplayResults(true);
-          },
-          'jsonp',
-        );
+        getJson('https://node.mobiscroll.com/trial/searchevents/?text=' + searchText, (data) => {
+          setListEvents(data);
+          setDisplayResults(true);
+        });
       } else {
         setDisplayResults(true);
       }
@@ -44,13 +40,9 @@ function App() {
     const end = formatDate('YYYY-MM-DD', args.viewEnd);
 
     setTimeout(() => {
-      getJson(
-        'https://trial.mobiscroll.com/searchevents/?start=' + start + '&end=' + end,
-        (data) => {
-          setCalEvents(data);
-        },
-        'jsonp',
-      );
+      getJson('https://node.mobiscroll.com/trial/searchevents/?start=' + start + '&end=' + end, (data) => {
+        setCalEvents(data);
+      });
     });
   }, []);
 

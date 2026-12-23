@@ -20,14 +20,10 @@ function App() {
     const year = args.month.getFullYear();
     const month = args.month.getMonth();
 
-    getJson(
-      'https://trial.mobiscroll.com/monthlyevents/?year=' + year + '&month=' + month + '&vers=5',
-      (data) => {
-        setEvents(data);
-        setToastOpen(true);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/monthlyevents/?year=' + year + '&month=' + month + '&vers=5', (data) => {
+      setEvents(data);
+      setToastOpen(true);
+    });
   }, []);
 
   return (

@@ -64,7 +64,7 @@ function App() {
       }
 
       getJson(
-        'https://trial.mobiscroll.com/load-data-scroll/?start=' +
+        'https://node.mobiscroll.com/trial/load-data-scroll/?start=' +
           start +
           '&end=' +
           end +
@@ -80,7 +80,6 @@ function App() {
           }
           setEvents(data.events);
         },
-        'jsonp',
       );
     },
     [myResources],

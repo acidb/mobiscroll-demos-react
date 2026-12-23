@@ -29,13 +29,9 @@ function App() {
   }, []);
 
   useEffect(() => {
-    getJson(
-      'https://trial.mobiscroll.com/filter-resource-events/',
-      (events) => {
-        setEvents(events);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/filter-resource-events/', (events) => {
+      setEvents(events);
+    });
   }, []);
 
   return (

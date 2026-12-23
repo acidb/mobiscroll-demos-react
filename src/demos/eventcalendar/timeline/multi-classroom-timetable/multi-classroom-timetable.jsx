@@ -83,13 +83,9 @@ function App() {
   );
 
   useEffect(() => {
-    getJson(
-      'https://trial.mobiscroll.com/timetable-events/',
-      (events) => {
-        setEvents(events);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/timetable-events/', (events) => {
+      setEvents(events);
+    });
   }, []);
 
   return (

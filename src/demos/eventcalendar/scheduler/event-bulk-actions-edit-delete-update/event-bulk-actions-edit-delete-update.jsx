@@ -201,13 +201,9 @@ function App() {
   }, []);
 
   useEffect(() => {
-    getJson(
-      'https://trial.mobiscroll.com/events/?vers=5',
-      (events) => {
-        setMyEvents(events);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/events/?vers=5', (events) => {
+      setMyEvents(events);
+    });
     document.querySelector('.md-bulk-operations').addEventListener('keydown', (ev) => {
       if (!confirmOpen && (ev.keyCode === 8 || ev.keyCode === 46)) {
         deleteSelectedEvents();

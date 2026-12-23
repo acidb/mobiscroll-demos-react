@@ -8,10 +8,6 @@ setOptions({
 });
 
 const App = () => {
-  const [myEvents, setEvents] = useState([]);
-  const [myResources, setResources] = useState(resources);
-  const [participants, setParticipants] = useState({ 1: true, 2: true, 3: true });
-
   const resources = useMemo(
     () => [
       {
@@ -33,6 +29,10 @@ const App = () => {
     [],
   );
 
+  const [myEvents, setEvents] = useState([]);
+  const [myResources, setResources] = useState(resources);
+  const [participants, setParticipants] = useState({ 1: true, 2: true, 3: true });
+
   const myView = useMemo(
     () => ({
       scheduler: {
@@ -49,21 +49,17 @@ const App = () => {
 
   const filter = useCallback(
     (ev) => {
-      participants[+ev.target.value] = ev.target.checked;
-      setParticipants({ ...participants });
-      setResources(resources.filter((r) => participants[r.id]));
+      const newParticipants = { ...participants, [ev.target.value]: ev.target.checked };
+      setParticipants(newParticipants);
+      setResources(resources.filter((r) => newParticipants[r.id]));
     },
     [participants, resources],
   );
 
   useEffect(() => {
-    getJson(
-      'https://trial.mobiscroll.com/resource-events-shared/',
-      (events) => {
-        setEvents(events);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/resource-events-shared/', (events) => {
+      setEvents(events);
+    });
   }, []);
 
   return (

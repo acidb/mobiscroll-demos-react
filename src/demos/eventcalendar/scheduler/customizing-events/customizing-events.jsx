@@ -182,13 +182,9 @@ function App() {
   );
 
   useEffect(() => {
-    getJson(
-      'https://trial.mobiscroll.com/multi-events/',
-      (events) => {
-        setEvents(events);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/multi-events/', (events) => {
+      setEvents(events);
+    });
   }, []);
 
   return (

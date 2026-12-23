@@ -274,13 +274,9 @@ function App() {
   }, []);
 
   useEffect(() => {
-    getJson(
-      'https://trial.mobiscroll.com/meal-planner/',
-      (events) => {
-        setMyMeals(events);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/meal-planner/', (events) => {
+      setMyMeals(events);
+    });
   }, []);
 
   return (

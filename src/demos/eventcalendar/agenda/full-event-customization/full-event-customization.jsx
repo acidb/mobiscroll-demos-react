@@ -35,13 +35,9 @@ function App() {
   );
 
   useEffect(() => {
-    getJson(
-      'https://trial.mobiscroll.com/agenda-events/',
-      (events) => {
-        setEvents(events);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/agenda-events/', (events) => {
+      setEvents(events);
+    });
   }, []);
 
   return <Eventcalendar renderAgendaEvent={customEvent} data={myEvents} view={myView} />;

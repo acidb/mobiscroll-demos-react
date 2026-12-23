@@ -52,7 +52,7 @@ function App() {
   );
 
   useEffect(() => {
-    getJson('https://trial.mobiscroll.com/content/languages.json', (resp) => {
+    getJson('https://node.mobiscroll.com/trial/content/languages.json', (resp) => {
       setRemoteData(resp);
     });
   }, []);

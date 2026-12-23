@@ -21,7 +21,7 @@ function App() {
   );
 
   useEffect(() => {
-    getJson('https://trial.mobiscroll.com/content/countries.json', (resp) => {
+    getJson('https://node.mobiscroll.com/trial/content/countries.json', (resp) => {
       setMyData(resp.map((country) => ({ text: country.text, value: country.value })));
     });
   }, []);

@@ -55,13 +55,9 @@ function App() {
   );
 
   useEffect(() => {
-    getJson(
-      'https://trial.mobiscroll.com/custom-events/',
-      (events) => {
-        setEvents(events);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/custom-events/', (events) => {
+      setEvents(events);
+    });
   }, []);
 
   return (

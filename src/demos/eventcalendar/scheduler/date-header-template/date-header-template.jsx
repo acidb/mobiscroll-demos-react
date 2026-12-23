@@ -95,13 +95,9 @@ function App() {
   );
 
   useEffect(() => {
-    getJson(
-      'https://trial.mobiscroll.com/resource-events/',
-      (events) => {
-        setEvents(events);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/resource-events/', (events) => {
+      setEvents(events);
+    });
   }, []);
 
   return (

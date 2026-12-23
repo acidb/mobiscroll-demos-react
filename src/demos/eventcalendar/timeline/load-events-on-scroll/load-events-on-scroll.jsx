@@ -59,14 +59,10 @@ function App() {
     const start = formatDate('YYYY-MM-DD', args.viewStart);
     const end = formatDate('YYYY-MM-DD', args.viewEnd);
 
-    getJson(
-      'https://trial.mobiscroll.com/load-data-scroll/?start=' + start + '&end=' + end,
-      (data) => {
-        setEvents(data.events);
-        setToastOpen(true);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/load-data-scroll/?start=' + start + '&end=' + end, (data) => {
+      setEvents(data.events);
+      setToastOpen(true);
+    });
   }, []);
 
   return (

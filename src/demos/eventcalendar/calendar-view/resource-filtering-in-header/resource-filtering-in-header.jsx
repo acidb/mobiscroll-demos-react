@@ -99,14 +99,10 @@ function App() {
   );
 
   useEffect(() => {
-    getJson(
-      'https://trial.mobiscroll.com/filter-resource-events/',
-      (events) => {
-        setEvents(events);
-        setFilteredEvents(events.filter((e) => e.resource === 1));
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/filter-resource-events/', (events) => {
+      setEvents(events);
+      setFilteredEvents(events.filter((e) => e.resource === 1));
+    });
   }, []);
 
   return (

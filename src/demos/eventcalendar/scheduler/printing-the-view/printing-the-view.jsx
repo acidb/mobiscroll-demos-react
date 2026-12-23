@@ -25,13 +25,9 @@ function App() {
   }, [inst]);
 
   useEffect(() => {
-    getJson(
-      'https://trial.mobiscroll.com/events/?vers=5',
-      (events) => {
-        setEvents(events);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/events/?vers=5', (events) => {
+      setEvents(events);
+    });
   }, []);
 
   return (

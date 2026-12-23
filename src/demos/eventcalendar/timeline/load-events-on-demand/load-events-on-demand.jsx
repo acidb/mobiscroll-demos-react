@@ -52,25 +52,21 @@ function App() {
     const month = args.month.getMonth();
     const day = args.firstDay.getDate();
 
-    getJson(
-      'https://trial.mobiscroll.com/weeklyevents/?year=' + year + '&month=' + month + '&day=' + day,
-      (data) => {
-        const newEvents = [];
+    getJson('https://node.mobiscroll.com/trial/weeklyevents/?year=' + year + '&month=' + month + '&day=' + day, (data) => {
+      const newEvents = [];
 
-        for (const d of data) {
-          newEvents.push({
-            start: d.start,
-            end: d.end,
-            title: d.title,
-            resource: d.resource,
-          });
-        }
+      for (const d of data) {
+        newEvents.push({
+          start: d.start,
+          end: d.end,
+          title: d.title,
+          resource: d.resource,
+        });
+      }
 
-        setEvents(newEvents);
-        setToastOpen(true);
-      },
-      'jsonp',
-    );
+      setEvents(newEvents);
+      setToastOpen(true);
+    });
   }, []);
 
   const handleCloseToast = useCallback(() => {

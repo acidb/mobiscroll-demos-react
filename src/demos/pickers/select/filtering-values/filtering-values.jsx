@@ -76,17 +76,13 @@ function App() {
   );
 
   const remoteFiltering = useCallback((filterText) => {
-    getJson(
-      'https://trial.mobiscroll.com/airports/' + encodeURIComponent(filterText),
-      (data) => {
-        const airports = [];
-        for (const item of data) {
-          airports.push({ text: item.name, value: item.code });
-        }
-        setRemoteData(airports);
-      },
-      'jsonp',
-    );
+    getJson('https://node.mobiscroll.com/trial/airports/' + encodeURIComponent(filterText), (data) => {
+      const airports = [];
+      for (const item of data) {
+        airports.push({ text: item.name, value: item.code });
+      }
+      setRemoteData(airports);
+    });
   }, []);
 
   const onFilter = useCallback(
@@ -99,7 +95,7 @@ function App() {
 
   useEffect(() => {
     remoteFiltering('');
-  });
+  }, [remoteFiltering]);
 
   return (
     <div className="mbsc-grid mbsc-form-grid">
