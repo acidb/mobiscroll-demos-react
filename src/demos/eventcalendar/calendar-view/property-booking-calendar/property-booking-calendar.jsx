@@ -12,6 +12,40 @@ const airBnB = 'https://img.mobiscroll.com/demos/air-bnb-icon.png';
 const booking = 'https://img.mobiscroll.com/demos/booking-icon.png';
 const makeMyTrip = 'https://img.mobiscroll.com/demos/make-my-trip-icon.png';
 
+// A night is booked when a reservation spans the midnight following the given day
+function getWeekSummary(args) {
+  const events = args.events || [];
+  const day = new Date(args.startDate);
+  let nights = 0;
+  let bookedNights = 0;
+  let checkIns = 0;
+
+  while (day <= args.endDate) {
+    const midnight = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+    const isBooked = events.some((ev) => new Date(ev.start) < midnight && new Date(ev.end) > midnight);
+    nights++;
+    bookedNights += isBooked ? 1 : 0;
+    day.setDate(day.getDate() + 1);
+  }
+
+  events.forEach((ev) => {
+    const start = new Date(ev.start);
+    if (start >= args.startDate && start < day) {
+      checkIns++;
+    }
+  });
+
+  const occupancy = nights ? Math.round((bookedNights / nights) * 100) : 0;
+
+  return {
+    bookedNights,
+    checkIns,
+    level: occupancy >= 70 ? 'high' : occupancy >= 40 ? 'medium' : 'low',
+    nights,
+    occupancy,
+  };
+}
+
 function App() {
   const [isToastOpen, setToastOpen] = useState(false);
 
@@ -149,6 +183,26 @@ function App() {
     [],
   );
 
+  const customSidebarHeader = useCallback(() => <div className="mds-booking-summary-header">Occupancy</div>, []);
+
+  const customSidebar = useCallback((args) => {
+    const summary = getWeekSummary(args);
+    return (
+      <div className="mds-booking-summary">
+        <div className="mds-booking-summary-value">{summary.occupancy}%</div>
+        <div className="mds-booking-summary-bar">
+          <div className={'mds-booking-summary-fill mds-booking-summary-' + summary.level} style={{ width: summary.occupancy + '%' }} />
+        </div>
+        <div className="mds-booking-summary-detail">
+          {summary.bookedNights}/{summary.nights} nights
+        </div>
+        <div className="mds-booking-summary-detail">
+          {summary.checkIns} check-in{summary.checkIns === 1 ? '' : 's'}
+        </div>
+      </div>
+    );
+  }, []);
+
   const handleOverlap = useCallback(() => {
     setToastOpen(true);
   }, []);
@@ -170,6 +224,8 @@ function App() {
         eventOverlap={false}
         extendDefaultEvent={customDefaultEvent}
         renderCalendarEventContent={customLabelContent}
+        renderCalendarSidebarEnd={customSidebar}
+        renderCalendarSidebarEndHeader={customSidebarHeader}
         onEventCreateFailed={handleOverlap}
         onEventUpdateFailed={handleOverlap}
       />

@@ -232,8 +232,8 @@ function App() {
   );
 
   const getStressLevel = useCallback((nrEvents) => {
-    let emoji = '';
-    let color = '';
+    let emoji;
+    let color;
 
     if (nrEvents < 1) {
       emoji = '';
@@ -440,6 +440,7 @@ function App() {
         selectedDate={currentDate}
         extendDefaultEvent={myDefaultEvent}
         renderCalendarDay={customDay}
+        renderSchedulerDay={customDay}
         renderHeader={customHeader}
         onCellClick={onCellClick}
         onSelectedDateChange={handleSelectedDateChange}

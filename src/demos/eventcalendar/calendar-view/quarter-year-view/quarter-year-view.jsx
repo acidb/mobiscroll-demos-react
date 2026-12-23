@@ -22,7 +22,8 @@ function App() {
   const [myEvents, setEvents] = useState([]);
 
   const myView = useMemo(
-    () => (calendarType === 'quarter' ? { calendar: { type: 'month', size: 3 } } : { calendar: { type: 'year' } }),
+    () =>
+      calendarType === 'quarter' ? { calendar: { type: 'month', size: 3, labels: true } } : { calendar: { type: 'year', labels: true } },
     [calendarType],
   );
 
@@ -60,7 +61,17 @@ function App() {
     );
   }, []);
 
-  return <Eventcalendar data={myEvents} view={myView} height={calendarHeight} renderHeader={calendarHeader} />;
+  return (
+    <Eventcalendar
+      data={myEvents}
+      view={myView}
+      height={calendarHeight}
+      renderHeader={calendarHeader}
+      dragToCreate={true}
+      dragToMove={true}
+      dragToResize={true}
+    />
+  );
 }
 
 export default App;

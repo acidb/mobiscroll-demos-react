@@ -49,7 +49,10 @@ function App() {
         setEvents(resp);
         setLoading(false);
       })
-      .catch(handleError);
+      .catch((error) => {
+        setLoading(false);
+        handleError(error);
+      });
   }, [handleError]);
 
   const changeView = useCallback((event) => {

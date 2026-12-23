@@ -7,14 +7,6 @@ setOptions({
   // themeJs
 });
 
-const now = new Date();
-const curr = new Date();
-const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-const startWeek = new Date(curr.setDate(curr.getDate() - curr.getDay()));
-const endWeek = new Date(curr.setDate(curr.getDate() - curr.getDay() + 6));
-const startMonth = new Date(curr.getFullYear(), curr.getMonth() - 1, 1);
-const endMonth = new Date(curr.getFullYear(), curr.getMonth(), 0);
-
 function App() {
   const [value, setValue] = useState(null);
   const [isOpen, setOpen] = useState(false);
@@ -30,23 +22,32 @@ function App() {
   }, []);
 
   const setToday = useCallback(() => {
+    const now = new Date();
     setValue([now, now]);
     openToast('Today Selected');
   }, [openToast]);
 
   const setYesterday = useCallback(() => {
+    const now = new Date();
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
     setValue([yesterday, yesterday]);
     openToast('Yesterday Selected');
   }, [openToast]);
 
   const setWeek = useCallback(() => {
+    const now = new Date();
+    const startWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+    const endWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + 6);
     setValue([startWeek, endWeek]);
     openToast('This Week Selected');
   }, [openToast]);
 
   const setMonth = useCallback(() => {
+    const now = new Date();
+    const startMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const endMonth = new Date(now.getFullYear(), now.getMonth(), 0);
     setValue([startMonth, endMonth]);
-    openToast('Last Mont Selected');
+    openToast('Last Month Selected');
   }, [openToast]);
 
   const clear = useCallback(() => {

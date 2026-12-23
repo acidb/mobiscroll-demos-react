@@ -44,7 +44,10 @@ function App() {
         setLoading(false);
         setEvents(resp);
       })
-      .catch(onError);
+      .catch((error) => {
+        setLoading(false);
+        onError(error);
+      });
   }, [firstDay, lastDay, onError]);
 
   const changeView = useCallback((event) => {

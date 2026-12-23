@@ -428,7 +428,7 @@ const App = () => {
     (resource) => {
       const isFixed = resource.fixed;
       const origResource = resources.find((r) => r.id === resource.id);
-      let newFixedResources = [];
+      let newFixedResources;
       let newFixedNr = fixedNr;
 
       if (!isFixed) {

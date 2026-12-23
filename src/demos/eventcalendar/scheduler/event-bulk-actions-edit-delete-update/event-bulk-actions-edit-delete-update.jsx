@@ -90,7 +90,7 @@ function App() {
   );
 
   const updateSelectedEvents = useCallback(() => {
-    const events = mySelectedEvents.length === 0 ? [mySelectedEvents] : mySelectedEvents;
+    const events = mySelectedEvents;
     let eventsToUpdate = [...myEvents];
 
     for (const event of events) {

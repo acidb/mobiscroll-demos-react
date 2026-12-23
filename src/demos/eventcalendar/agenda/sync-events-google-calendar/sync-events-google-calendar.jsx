@@ -69,7 +69,10 @@ function App() {
               setEvents(resp);
               setLoading(false);
             })
-            .catch(handleError);
+            .catch((error) => {
+              setLoading(false);
+              handleError(error);
+            });
         }
       }, 200);
     },
@@ -95,7 +98,10 @@ function App() {
           setLoading(false);
           setEvents(events);
         })
-        .catch(handleError);
+        .catch((error) => {
+          setLoading(false);
+          handleError(error);
+        });
     },
     [calendarData, calendarIds, handleError],
   );
@@ -166,7 +172,10 @@ function App() {
           setEvents(events);
           setLoading(false);
         })
-        .catch(handleError);
+        .catch((error) => {
+          setLoading(false);
+          handleError(error);
+        });
     };
 
     const onSignedOut = () => {

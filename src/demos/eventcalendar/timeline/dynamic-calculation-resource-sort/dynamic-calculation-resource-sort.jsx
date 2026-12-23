@@ -13,7 +13,8 @@ import {
   Snackbar,
   Toast /* localeImport */,
 } from '@mobiscroll/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { dyndatetime } from '../../../../dyndatetime';
 import './dynamic-calculation-resource-sort.css';
 
@@ -235,7 +236,6 @@ function App() {
   const [isSnackbarOpen, setSnackbarOpen] = useState(false);
   const [isToastOpen, setToastOpen] = useState(false);
   const [popupAnchor, setPopupAnchor] = useState();
-  const [sortRequest, setSortRequest] = useState(0);
   const [snackbarKey, setSnackbarKey] = useState(0);
   const [sortedResources, setResources] = useState(myResources);
   const [tempSortColumn, setTempSortColumn] = useState();
@@ -315,8 +315,14 @@ function App() {
 
   const delayedSort = useCallback((event) => {
     tempEvent.current = event;
-    setSnackbarOpen(false);
-    setSortRequest((prevRequest) => prevRequest + 1);
+    // Closes the snackbar, remounts it with a new key to restart its countdown, then opens it. The snackbar opens only
+    // when isOpen changes to true, so each step needs its own render. The event callbacks can run while React is
+    // rendering, where flushSync has no effect, so the steps run in a microtask.
+    queueMicrotask(() => {
+      flushSync(() => setSnackbarOpen(false));
+      flushSync(() => setSnackbarKey((prevKey) => prevKey + 1));
+      setSnackbarOpen(true);
+    });
   }, []);
 
   const popupButtons = useMemo(
@@ -395,7 +401,7 @@ function App() {
   const handleEventDeleted = useCallback(
     (args) => {
       calcMetrics();
-      delayedSort(args.event.resource, args.event);
+      delayedSort(args.event);
     },
     [calcMetrics, delayedSort],
   );
@@ -485,18 +491,6 @@ function App() {
     ),
     [],
   );
-
-  useEffect(() => {
-    if (sortRequest > 0) {
-      setSnackbarKey((prevKey) => prevKey + 1);
-    }
-  }, [sortRequest]);
-
-  useEffect(() => {
-    if (snackbarKey > 0) {
-      setSnackbarOpen(true);
-    }
-  }, [snackbarKey]);
 
   return (
     <>

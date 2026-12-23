@@ -14,7 +14,7 @@ function App() {
   const myView = useMemo(
     () => ({
       calendar: { type: 'week' },
-      agenda: { type: 'day' },
+      agenda: { type: 'day', swipe: true },
     }),
     [],
   );

@@ -98,7 +98,10 @@ function App() {
             });
             setEvents((oldEvents) => [...oldEvents, ...events]);
           })
-          .catch(onError);
+          .catch((error) => {
+            setLoading(false);
+            onError(error);
+          });
       } else {
         setResources((resources) => resources.filter((item) => item.id !== calendarId));
         setCalendarIds((calIds) => calIds.filter((item) => item !== calendarId));
@@ -162,7 +165,10 @@ function App() {
               setEvents(resp);
               setLoading(false);
             })
-            .catch(onError);
+            .catch((error) => {
+              setLoading(false);
+              onError(error);
+            });
         }
       }, 200);
     },
@@ -302,7 +308,10 @@ function App() {
           setEvents(events);
           setLoading(false);
         })
-        .catch(onError);
+        .catch((error) => {
+          setLoading(false);
+          onError(error);
+        });
     };
 
     const onSignedOut = () => {

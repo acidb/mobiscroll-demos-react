@@ -42,14 +42,14 @@ function App() {
   );
 
   const handleEventCreateFailed = useCallback((args) => {
-    if (args.invalid.type === 'lunch') {
+    if (args.invalid && args.invalid.type === 'lunch') {
       setToastText("Can't create this task on lunch break.");
       setToastOpen(true);
     }
   }, []);
 
   const handleEventUpdateFailed = useCallback((args) => {
-    if (args.invalid.type === 'lunch') {
+    if (args.invalid && args.invalid.type === 'lunch') {
       setToastText("Can't schedule this task on lunch break.");
       setToastOpen(true);
     }

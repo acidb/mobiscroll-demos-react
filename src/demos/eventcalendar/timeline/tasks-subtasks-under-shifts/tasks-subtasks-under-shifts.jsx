@@ -1816,6 +1816,10 @@ function App() {
 
   const handelEventUpdateFailed = useCallback((args) => {
     const invalid = args.invalid;
+    if (!invalid) {
+      return;
+    }
+
     let msg = '';
     if (invalid.workOff) {
       msg = 'Shift falls out of working hours';
