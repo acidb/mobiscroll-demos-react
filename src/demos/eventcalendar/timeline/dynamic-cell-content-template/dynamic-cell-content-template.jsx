@@ -532,6 +532,7 @@ function App() {
         endDay: 5,
         eventDisplay: 'fill',
         type: 'month',
+        columnWidth: 'large',
         resolutionHorizontal: 'day',
         startDay: 1,
       },

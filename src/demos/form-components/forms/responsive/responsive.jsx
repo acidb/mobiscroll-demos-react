@@ -1,5 +1,4 @@
 import { Button, Input, Page, setOptions /* localeImport */ } from '@mobiscroll/react';
-import './responsive.css';
 
 setOptions({
   // localeJs,

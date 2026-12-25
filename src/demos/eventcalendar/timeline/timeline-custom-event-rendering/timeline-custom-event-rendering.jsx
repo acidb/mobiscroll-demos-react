@@ -13,6 +13,7 @@ function App() {
     () => ({
       timeline: {
         type: 'day',
+        columnWidth: 'medium',
       },
     }),
     [],
