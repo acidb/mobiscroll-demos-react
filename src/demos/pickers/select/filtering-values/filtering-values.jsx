@@ -7,6 +7,7 @@ setOptions({
 });
 
 function App() {
+  const [allAirports, setAllAirports] = useState([]);
   const [remoteData, setRemoteData] = useState([]);
 
   const names = useMemo(
@@ -81,6 +82,9 @@ function App() {
       for (const item of data) {
         airports.push({ text: item.name, value: item.code });
       }
+      if (!filterText) {
+        setAllAirports(airports);
+      }
       setRemoteData(airports);
     });
   }, []);
@@ -92,6 +96,11 @@ function App() {
     },
     [remoteFiltering],
   );
+
+  // Show the whole list again after a search
+  const onClose = useCallback(() => {
+    setRemoteData(allAirports);
+  }, [allAirports]);
 
   useEffect(() => {
     remoteFiltering('');
@@ -121,6 +130,7 @@ function App() {
             labelStyle="stacked"
             placeholder="Please select..."
             onFilter={onFilter}
+            onClose={onClose}
           />
         </div>
       </div>

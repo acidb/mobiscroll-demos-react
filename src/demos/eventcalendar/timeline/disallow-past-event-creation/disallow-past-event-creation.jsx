@@ -7,7 +7,7 @@ setOptions({
   // themeJs
 });
 
-const now = new Date(new Date().setMinutes(59));
+const now = new Date();
 const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
 
@@ -50,7 +50,7 @@ function App() {
     const start = oldEvent && oldEvent.start ? oldEvent.start : null;
 
     // Handle recurring events
-    if (start && start < today) {
+    if (start && start < now) {
       setToastMessage("Can't move past event");
       setToastOpen(true);
       return false;
@@ -64,7 +64,7 @@ function App() {
     const occurrenceStart = oldEventOccurrence && oldEventOccurrence.start ? oldEventOccurrence.start : null;
 
     // Handle recurring events
-    if ((start && start < today) || (occurrenceStart && occurrenceStart < today)) {
+    if ((start && start < now) || (occurrenceStart && occurrenceStart < now)) {
       return false;
     }
   }, []);
@@ -80,7 +80,7 @@ function App() {
         event.start = event.start ? new Date(event.start) : event.start;
         event.end = event.end ? new Date(event.end) : event.end;
         // Mark past events as fixed by setting the event.editable property to false
-        event.editable = event.start && today < event.start;
+        event.editable = event.start && now < event.start;
       }
       setEvents(events);
     });

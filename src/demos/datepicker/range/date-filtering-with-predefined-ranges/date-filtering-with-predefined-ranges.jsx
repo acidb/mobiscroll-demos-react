@@ -74,7 +74,7 @@ function App() {
 
   const changeInputValue = useCallback((start, end) => {
     const locale = options.locale || {};
-    const dateFormat = locale.dateFormat || 'DD/MM/YYYY';
+    const dateFormat = locale.dateFormat || 'MM/DD/YYYY';
 
     setInputValue(formatDate(dateFormat, new Date(start)) + ' - ' + formatDate(dateFormat, new Date(end)));
   }, []);
@@ -137,7 +137,7 @@ function App() {
 
   useEffect(() => {
     changeInputValue(startDate, endDate);
-  });
+  }, [changeInputValue]);
 
   return (
     <Page>

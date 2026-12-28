@@ -71,6 +71,10 @@ function App() {
     setVal(new Date());
   }, []);
 
+  const handleValueChange = useCallback((ev) => {
+    setVal(ev.value);
+  }, []);
+
   return (
     <Page>
       <div className="mbsc-form-group">
@@ -84,7 +88,7 @@ function App() {
           <Button onClick={setValue}>02-01-2020</Button>
           <Button onClick={setToday}>Today</Button>
         </div>
-        <Datepicker display="inline" value={val} />
+        <Datepicker display="inline" value={val} onChange={handleValueChange} />
       </div>
 
       <div className="mbsc-form-group">

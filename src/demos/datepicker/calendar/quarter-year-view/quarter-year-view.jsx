@@ -8,7 +8,7 @@ import {
   SegmentedGroup,
   setOptions /* localeImport */,
 } from '@mobiscroll/react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import './quarter-year-view.css';
 
 setOptions({
@@ -16,8 +16,13 @@ setOptions({
   // themeJs
 });
 
+function getQuarter(date) {
+  return 'q' + (Math.floor(date.getMonth() / 3) + 1);
+}
+
 function App() {
-  const [type, setType] = useState('q4');
+  const calendarRef = useRef();
+  const [type, setType] = useState(() => getQuarter(new Date()));
   const [selectedDate, setDate] = useState(new Date());
   const [activeDate, setActiveDate] = useState(new Date());
 
@@ -48,29 +53,15 @@ function App() {
           break;
       }
       setType(tp);
-      setDate(date);
       setActiveDate(date);
+      calendarRef.current.navigate(date);
     },
     [activeDate],
   );
 
   const handlePageChange = useCallback(
     (event) => {
-      let t = '';
-      if (type === 'year') {
-        t = 'year';
-      } else {
-        const month = event.firstDay.getMonth();
-        if (month < 3) {
-          t = 'q1';
-        } else if (month < 6) {
-          t = 'q2';
-        } else if (month < 9) {
-          t = 'q3';
-        } else {
-          t = 'q4';
-        }
-      }
+      const t = type === 'year' ? 'year' : getQuarter(event.firstDay);
       setTimeout(() => {
         setActiveDate(event.firstDay);
         setType(t);
@@ -106,6 +97,7 @@ function App() {
 
   return (
     <Datepicker
+      ref={calendarRef}
       display="inline"
       calendarType={calType}
       calendarSize={3}

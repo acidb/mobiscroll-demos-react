@@ -2856,12 +2856,10 @@ function App() {
         message={confirmMessage}
         okText="Move"
         cancelText="Cancel"
-        onOk={() => {
-          confirmCallbackRef.current?.();
+        onClose={(result) => {
+          if (result) confirmCallbackRef.current?.();
           setConfirmOpen(false);
         }}
-        onCancel={() => setConfirmOpen(false)}
-        onClose={() => setConfirmOpen(false)}
       />
       <Toast message={toastMessage} isOpen={isToastOpen} onClose={() => setToastOpen(false)} />
     </>

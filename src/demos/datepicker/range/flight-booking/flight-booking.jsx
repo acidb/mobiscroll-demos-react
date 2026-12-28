@@ -151,7 +151,9 @@ function App() {
             )}
           </div>
           <div className="mbsc-col-6">
+            {/* The key gives a new, empty input when the type changes */}
             <Input
+              key={bookingType}
               ref={setEndBooking}
               label="Return"
               inputStyle="outline"

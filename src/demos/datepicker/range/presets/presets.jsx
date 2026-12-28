@@ -55,6 +55,10 @@ function App() {
     openToast('Clear Value');
   }, [openToast]);
 
+  const handleRangeChange = useCallback((ev) => {
+    setValue(ev.value);
+  }, []);
+
   return (
     <Page className="md-range-filter">
       <h4 className="md-header">Filter Results by</h4>
@@ -77,7 +81,7 @@ function App() {
       </div>
       <div className="mbsc-form-group">
         <div className="mbsc-form-group-title">Or by a custom range</div>
-        <Datepicker select="range" display="inline" showRangeLabels={false} value={value} />
+        <Datepicker select="range" display="inline" showRangeLabels={false} value={value} onChange={handleRangeChange} />
       </div>
       <Toast message={toastMsg} isOpen={isOpen} onClose={handleCloseToast} />
     </Page>

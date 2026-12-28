@@ -76,7 +76,7 @@ function App() {
     const newEvent = {
       start: new Date(2020, 4, 19, 10, 45),
       end: new Date(2020, 4, 19, 11, 45),
-      text: 'New Event',
+      title: 'New Event',
       resource: 4,
     };
     setDateObjEvents((dateObjData) => [...dateObjData, newEvent]);
@@ -87,7 +87,7 @@ function App() {
     const newEvent = {
       start: '2020-05-20T12:30:00',
       end: '2020-05-20T13:00:00',
-      text: 'New Event',
+      title: 'New Event',
       resource: 1,
     };
     setDateISOEvents((isoData) => [...isoData, newEvent]);
@@ -98,7 +98,7 @@ function App() {
     const newEvent = {
       start: moment([2020, 4, 21, 11]),
       end: moment([2020, 4, 21, 14]),
-      text: 'New Event',
+      title: 'New Event',
       resource: 5,
     };
     setDateMomentEvents((momentData) => [...momentData, newEvent]);

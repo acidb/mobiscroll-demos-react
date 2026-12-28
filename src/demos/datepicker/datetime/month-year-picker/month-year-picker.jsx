@@ -19,7 +19,6 @@ function App() {
           controls={['date']}
           dateFormat="MM/YYYY"
           dateWheels="MMMM YYYY"
-          defaultValue="12/2025"
           min={now}
           max={until}
           label="Expiration"

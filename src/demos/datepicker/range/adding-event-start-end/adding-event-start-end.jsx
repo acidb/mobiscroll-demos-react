@@ -26,7 +26,7 @@ function App() {
     <Page>
       <Input label="Title" placeholder="Name of the event" />
       <Input label="Location" placeholder="Where will it be?" />
-      <Switch label="All day" value={allDay} onChange={controlChange} />
+      <Switch label="All day" checked={allDay} onChange={controlChange} />
       <Datepicker controls={controls} select="range" startInput={start} endInput={end} />
       <Input ref={setStart} label="Start" placeholder="Event start" />
       <Input ref={setEnd} label="End " placeholder="Event end" />
