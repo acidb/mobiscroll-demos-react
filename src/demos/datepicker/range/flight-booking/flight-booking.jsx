@@ -10,11 +10,6 @@ const now = new Date();
 const min = now;
 const max = new Date(now.getFullYear(), now.getMonth() + 6, now.getDate());
 
-function nrOfValues(instance) {
-  const tempVal = (instance && instance.getTempVal()) || [];
-  return tempVal.filter((v) => v).length;
-}
-
 function App() {
   const [start, setStart] = useState(null);
   const [end, setEnd] = useState(null);
@@ -25,7 +20,7 @@ function App() {
   const [bookingType, setBookingType] = useState('round');
   const [inst, setInst] = useState(null);
   const [val, setVal] = useState();
-  const [disabled, setDisabled] = useState(nrOfValues(inst) === 0);
+  const [tempStart, setTempStart] = useState();
 
   const invalid = useMemo(
     () => [
@@ -50,25 +45,24 @@ function App() {
     setVal(ev.value);
   }, []);
 
-  const changeTripType = useCallback(() => {
-    setDisabled(nrOfValues(inst) < 1);
-  }, [inst]);
+  const changeTripType = useCallback((ev) => {
+    setTempStart(ev.value[0]);
+  }, []);
 
   const buttons = useMemo(
     () => [
       'cancel',
       {
-        disabled,
+        disabled: !tempStart,
         handler: () => {
-          const [start] = inst.getTempVal();
-          setVal([start, null]);
+          setVal([tempStart, null]);
           inst.close();
         },
         text: 'One way only',
       },
       'set',
     ],
-    [disabled, inst],
+    [tempStart, inst],
   );
 
   return (

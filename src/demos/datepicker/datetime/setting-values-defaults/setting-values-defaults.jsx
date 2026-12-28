@@ -1,5 +1,5 @@
 import { Button, Datepicker, Page, setOptions /* localeImport */ } from '@mobiscroll/react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 setOptions({
   // localeJs,
@@ -12,20 +12,22 @@ function App() {
   const [now, setNow] = useState();
   const [custom, setCustom] = useState();
   const [val, setVal] = useState();
+  const nowRef = useRef();
+  const customRef = useRef();
 
   const nowButtons = useMemo(
     () => [
       {
         text: 'Now',
         handler: () => {
-          now.setVal(new Date());
-          now.close();
+          setNow(new Date());
+          nowRef.current.close();
         },
       },
       'set',
       'cancel',
     ],
-    [now],
+    [],
   );
 
   const customButtons = useMemo(
@@ -33,14 +35,14 @@ function App() {
       {
         text: '05 Jan 2020',
         handler: () => {
-          custom.setVal(new Date(2020, 0, 5));
-          custom.close();
+          setCustom(new Date(2020, 0, 5));
+          customRef.current.close();
         },
       },
       'set',
       'cancel',
     ],
-    [custom],
+    [],
   );
 
   const autoButtons = useMemo(
@@ -52,6 +54,14 @@ function App() {
     ],
     [],
   );
+
+  const handleNowChange = useCallback((ev) => {
+    setNow(ev.value);
+  }, []);
+
+  const handleCustomChange = useCallback((ev) => {
+    setCustom(ev.value);
+  }, []);
 
   const setValue = useCallback(() => {
     setVal(new Date(2020, 0, 2));
@@ -82,8 +92,24 @@ function App() {
       </div>
       <div className="mbsc-form-group">
         <div className="mbsc-form-group-title">Buttons API</div>
-        <Datepicker controls={['date']} buttons={nowButtons} ref={setNow} label="Now" placeholder="Please select..."></Datepicker>
-        <Datepicker controls={['date']} buttons={customButtons} ref={setCustom} label="Custom" placeholder="Please select..."></Datepicker>
+        <Datepicker
+          controls={['date']}
+          buttons={nowButtons}
+          ref={nowRef}
+          value={now}
+          onChange={handleNowChange}
+          label="Now"
+          placeholder="Please select..."
+        ></Datepicker>
+        <Datepicker
+          controls={['date']}
+          buttons={customButtons}
+          ref={customRef}
+          value={custom}
+          onChange={handleCustomChange}
+          label="Custom"
+          placeholder="Please select..."
+        ></Datepicker>
         <Datepicker controls={['date']} buttons={autoButtons} label="Auto set" placeholder="Please select...">
           Auto set
         </Datepicker>
