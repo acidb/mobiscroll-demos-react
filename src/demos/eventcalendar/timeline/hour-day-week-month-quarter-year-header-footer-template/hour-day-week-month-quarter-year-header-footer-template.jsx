@@ -676,9 +676,9 @@ function App() {
     return eventOccurrence;
   }, []);
 
-  const getOccuppancy = useCallback(
+  const getOccupancy = useCallback(
     (events) => {
-      let occuppancy = 0;
+      let occupancy = 0;
 
       if (events) {
         let resourceIds = [];
@@ -689,10 +689,10 @@ function App() {
             resourceIds = [...resourceIds, event.resource];
           }
         }
-        occuppancy = ((nr * 100) / myResources.length).toFixed(0);
+        occupancy = ((nr * 100) / myResources.length).toFixed(0);
       }
 
-      return occuppancy;
+      return occupancy;
     },
     [myResources.length],
   );
@@ -707,8 +707,8 @@ function App() {
   );
 
   const renderCustomHourFooter = useCallback(
-    (args) => <div className="md-date-footer">{getOccuppancy(args.events)} %</div>,
-    [getOccuppancy],
+    (args) => <div className="md-date-footer">{getOccupancy(args.events)} %</div>,
+    [getOccupancy],
   );
 
   const renderCustomDay = useCallback(
@@ -725,8 +725,8 @@ function App() {
   );
 
   const renderCustomDayFooter = useCallback(
-    (args) => <div className="md-date-footer">{getOccuppancy(args.events)} %</div>,
-    [getOccuppancy],
+    (args) => <div className="md-date-footer">{getOccupancy(args.events)} %</div>,
+    [getOccupancy],
   );
 
   const renderCustomWeek = useCallback(
@@ -739,8 +739,8 @@ function App() {
   );
 
   const renderCustomWeekFooter = useCallback(
-    (args) => <div className="md-date-footer">{getOccuppancy(args.events)} %</div>,
-    [getOccuppancy],
+    (args) => <div className="md-date-footer">{getOccupancy(args.events)} %</div>,
+    [getOccupancy],
   );
 
   const renderCustomMonth = useCallback(
@@ -753,8 +753,8 @@ function App() {
   );
 
   const renderCustomMonthFooter = useCallback(
-    (args) => <div className="md-date-footer">{getOccuppancy(args.events)} %</div>,
-    [getOccuppancy],
+    (args) => <div className="md-date-footer">{getOccupancy(args.events)} %</div>,
+    [getOccupancy],
   );
 
   const renderCustomQuarter = useCallback(
@@ -767,8 +767,8 @@ function App() {
   );
 
   const renderCustomQuarterFooter = useCallback(
-    (args) => <div className="md-date-footer">{getOccuppancy(args.events)} %</div>,
-    [getOccuppancy],
+    (args) => <div className="md-date-footer">{getOccupancy(args.events)} %</div>,
+    [getOccupancy],
   );
 
   const renderCustomYear = useCallback(
@@ -781,8 +781,8 @@ function App() {
   );
 
   const renderCustomYearFooter = useCallback(
-    (args) => <div className="md-date-footer">{getOccuppancy(args.events)} %</div>,
-    [getOccuppancy],
+    (args) => <div className="md-date-footer">{getOccupancy(args.events)} %</div>,
+    [getOccupancy],
   );
 
   return (
