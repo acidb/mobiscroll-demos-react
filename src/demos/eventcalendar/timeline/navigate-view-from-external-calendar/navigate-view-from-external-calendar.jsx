@@ -21,7 +21,9 @@ function App() {
   );
 
   const handleDateChange = useCallback((args) => {
-    setSelectedDate(args.value);
+    if (args.value) {
+      setSelectedDate(args.value);
+    }
   }, []);
 
   const handleSelectedDateChange = useCallback((args) => {

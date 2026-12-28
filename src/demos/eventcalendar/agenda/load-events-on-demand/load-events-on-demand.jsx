@@ -11,7 +11,7 @@ function App() {
   const [myEvents, setEvents] = useState([]);
   const [isToastOpen, setToastOpen] = useState(false);
 
-  const myView = useMemo(() => ({ agenda: { labels: 'month' } }), []);
+  const myView = useMemo(() => ({ agenda: { type: 'month' } }), []);
 
   const handleToastClose = useCallback(() => {
     setToastOpen(false);

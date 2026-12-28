@@ -177,7 +177,9 @@ function App() {
 
       return (
         <div
-          className={`mds-resource-sort-header mds-resource-sort-${getSortArrow('busyHours', day)}`}
+          className={`mds-resource-sort-header mds-resource-sort-${getSortArrow('busyHours', day)}${
+            data.isActive ? ' mds-resource-sort-today' : ''
+          }`}
           onClick={() => sortResources('busyHours', day)}
         >
           {formatDate('D DDD', data.date)}

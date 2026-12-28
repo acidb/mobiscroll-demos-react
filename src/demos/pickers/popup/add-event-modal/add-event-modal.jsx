@@ -24,7 +24,7 @@ function App() {
   const [popupEventAllDay, setAllDay] = useState(false);
   const [popupEventTitle, setTitle] = useState('');
   const [popupEventDescription, setDescription] = useState('');
-  const [popupEventStatus, setStatus] = useState(false);
+  const [popupEventStatus, setStatus] = useState('busy');
   const [popupEventDate, setDate] = useState([]);
   const [start, startRef] = useState(null);
   const [end, endRef] = useState(null);
@@ -87,7 +87,7 @@ function App() {
     setTitle('New Event');
     setDescription('');
     setAllDay(false);
-    setStatus(false);
+    setStatus('busy');
     setPopupOpen(true);
   }, []);
 
@@ -111,6 +111,10 @@ function App() {
     setDescription(ev.target.value);
   }, []);
 
+  const statusChange = useCallback((ev) => {
+    setStatus(ev.target.value);
+  }, []);
+
   const handleCloseToast = useCallback(() => {
     setToastOpen(false);
   }, []);
@@ -124,10 +128,10 @@ function App() {
 
         <Popup
           width={400}
+          closeOnOverlayClick={false}
           contentPadding={false}
           headerText="Add new event"
           display="center"
-          showOverlay={false}
           isOpen={isPopupOpen}
           buttons={[
             'cancel',
@@ -179,10 +183,8 @@ function App() {
               />
             </div>
             <div className="mbsc-form-group">
-              <SegmentedGroup>
-                <Segmented value="busy" checked={true}>
-                  Show as busy
-                </Segmented>
+              <SegmentedGroup value={popupEventStatus} onChange={statusChange}>
+                <Segmented value="busy">Show as busy</Segmented>
                 <Segmented value="free">Show as free</Segmented>
               </SegmentedGroup>
             </div>

@@ -26,6 +26,7 @@ function App() {
       const newEvent = {
         title: 'Event',
         start: date,
+        allDay: true,
       };
 
       setEvents([...myEvents, newEvent]);
@@ -60,7 +61,7 @@ function App() {
 
   return (
     <>
-      <Eventcalendar className="mds-custom-day-header" view={myView} data={myEvents} renderAgendaDay={renderCustomDay} />;
+      <Eventcalendar className="mds-custom-day-header" view={myView} data={myEvents} renderAgendaDay={renderCustomDay} />
       <Toast message="Event added" isOpen={isToastOpen} onClose={handleToastClose} />
     </>
   );

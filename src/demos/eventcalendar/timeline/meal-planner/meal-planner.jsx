@@ -70,7 +70,6 @@ const responsivePopup = {
     width: 400,
     fullScreen: false,
     touchUi: false,
-    showOverlay: false,
   },
 };
 
@@ -300,6 +299,7 @@ function App() {
       <Popup
         display="bottom"
         fullScreen={true}
+        closeOnOverlayClick={false}
         contentPadding={false}
         renderHeader={renderPopupHeader}
         buttons={popupButtons}

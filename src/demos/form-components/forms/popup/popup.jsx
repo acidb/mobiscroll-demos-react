@@ -35,7 +35,9 @@ function App() {
       <Button onClick={handleBtnClick}>Show modal</Button>
       <Popup
         display="anchored"
+        closeOnOverlayClick={false}
         contentPadding={false}
+        fullScreen={true}
         anchor={anchor}
         buttons={popupButtons}
         isOpen={isOpen}

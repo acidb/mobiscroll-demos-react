@@ -392,6 +392,7 @@ function App() {
 
       <Popup
         display="bottom"
+        closeOnOverlayClick={false}
         contentPadding={false}
         fullScreen={true}
         scrollLock={false}

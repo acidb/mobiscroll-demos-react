@@ -1,4 +1,4 @@
-import { Input, Page, setOptions /* localeImport */ } from '@mobiscroll/react';
+import { Checkbox, Input, Page, setOptions /* localeImport */ } from '@mobiscroll/react';
 
 setOptions({
   // localeJs,
@@ -22,6 +22,11 @@ function App() {
         <Input label="Business" placeholder="Business" />
         <Input label="Fax" placeholder="Fax" />
       </div>
+      <Checkbox
+        label="Deduct Product/Consumable From Store"
+        description="Remove the Product/Consumable from your store by work order product"
+        defaultChecked={true}
+      />
     </Page>
   );
 }

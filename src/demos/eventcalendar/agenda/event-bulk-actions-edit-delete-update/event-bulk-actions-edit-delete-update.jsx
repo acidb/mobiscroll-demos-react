@@ -8,7 +8,7 @@ setOptions({
 });
 
 function App() {
-  const [confirmMessage, setConfirmMessage] = useState('');
+  const [eventsToDelete, setEventsToDelete] = useState([]);
   const [menuAnchor, setMenuAnchor] = useState();
   const [menuAction, setMenuAction] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -32,10 +32,18 @@ function App() {
   );
 
   const updateSelectedEvents = useCallback(() => {
+    const events = selectedEvent ? [selectedEvent] : selectedEvents;
+    if (events.length === 0) {
+      return;
+    }
     const updatedEvents = [...myEvents];
-    const events = selectedEvents.length === 0 && selectedEvent ? [selectedEvent] : selectedEvents;
     for (const event of events) {
       const index = updatedEvents.findIndex((x) => x.id === event.id);
+      if (index === -1) {
+        continue;
+      }
+      // Start from the event in the list, not from the selected one
+      const updatedEvent = { ...updatedEvents[index] };
       // Handle recurring event occurrence
       if (event.recurring) {
         // Create a new event, with updated color and id
@@ -45,29 +53,27 @@ function App() {
           id: event.id + '_' + formatDate('YYYY-MM-DD', event.start),
           recurring: undefined,
         };
-        // Update the original event with a recurring exception
-        const updatedEvent = {
-          ...event.original,
-          recurringException: [...(event.original.recurringException || []), event.start],
-        };
-        updatedEvents.splice(index, 1, updatedEvent);
         updatedEvents.push(newEvent);
+        // Update the original event with a recurring exception
+        updatedEvent.recurringException = [...(updatedEvent.recurringException || []), event.start];
       } else {
         // Update the event color
-        const updatedEvent = { ...event, color: 'orange' };
-        updatedEvents.splice(index, 1, updatedEvent);
+        updatedEvent.color = 'orange';
       }
+      updatedEvents.splice(index, 1, updatedEvent);
     }
     setMyEvents(updatedEvents);
     setSelectedEvents([]);
-    setToastMessage("All selected event's color changed to orange");
+    setToastMessage("All selected events' color changed to orange");
     setToastOpen(true);
   }, [myEvents, selectedEvent, selectedEvents]);
 
   const deleteSelectedEvents = useCallback(() => {
-    const events = selectedEvents.length === 0 && selectedEvent ? [selectedEvent] : selectedEvents;
-    setConfirmMessage(events.map((e) => e.title).join(', '));
-    setConfirmOpen(true);
+    const events = selectedEvent ? [selectedEvent] : selectedEvents;
+    if (events.length > 0) {
+      setEventsToDelete(events);
+      setConfirmOpen(true);
+    }
   }, [selectedEvent, selectedEvents]);
 
   const selectAllEvents = useCallback(() => {
@@ -90,17 +96,17 @@ function App() {
   const handleConfirmClose = useCallback(
     (result) => {
       if (result) {
-        const events = selectedEvents.length === 0 && selectedEvent ? [selectedEvent] : selectedEvents;
         const updatedEvents = [...myEvents];
-        for (const event of events) {
+        for (const event of eventsToDelete) {
           const index = updatedEvents.findIndex((x) => x.id === event.id);
+          if (index === -1) {
+            continue;
+          }
           // Handle recurring event occurrence
           if (event.recurring) {
             // Update the original event with a recurring exception
-            const updatedEvent = {
-              ...event.original,
-              recurringException: [...(event.original.recurringException || []), event.start],
-            };
+            const updatedEvent = { ...updatedEvents[index] };
+            updatedEvent.recurringException = [...(updatedEvent.recurringException || []), event.start];
             updatedEvents.splice(index, 1, updatedEvent);
           } else {
             // Remove the event
@@ -114,7 +120,7 @@ function App() {
       }
       setConfirmOpen(false);
     },
-    [myEvents, selectedEvent, selectedEvents],
+    [eventsToDelete, myEvents],
   );
 
   const handleEventUpdate = useCallback(
@@ -132,18 +138,24 @@ function App() {
   const handleEventDelete = useCallback(() => {
     if (!isConfirmOpen) {
       deleteSelectedEvents();
-      return false;
     }
+    return false;
   }, [isConfirmOpen, deleteSelectedEvents]);
 
-  const handleEventRightClick = useCallback((args) => {
-    args.domEvent.preventDefault();
-    setSelectedEvent(args.event);
-    setMenuAnchor(args.domEvent.target);
-    setTimeout(() => {
-      setMenuOpen(true);
-    });
-  }, []);
+  const handleEventRightClick = useCallback(
+    (args) => {
+      args.domEvent.preventDefault();
+      // The days of a repeating event have the same id
+      const isSelected = selectedEvents.some((e) => e.id === args.event.id && +new Date(e.start) === +new Date(args.event.start));
+      // The menu acts on the selected events, or on this event if it is not one of them
+      setSelectedEvent(isSelected ? undefined : args.event);
+      setMenuAnchor(args.domEvent.target);
+      setTimeout(() => {
+        setMenuOpen(true);
+      });
+    },
+    [selectedEvents],
+  );
 
   const handleSelectedEventsChange = useCallback((args) => {
     setSelectedEvents(args.events);
@@ -164,6 +176,7 @@ function App() {
   const handleMenuClose = useCallback(() => {
     setMenuAction(null);
     setMenuOpen(false);
+    setSelectedEvent(undefined);
   }, []);
 
   const handleDeleteKey = useCallback(
@@ -229,7 +242,7 @@ function App() {
       <Confirm
         isOpen={isConfirmOpen}
         title="Are you sure you want to delete the following events?"
-        message={confirmMessage}
+        message={eventsToDelete.map((e) => e.title).join(', ')}
         okText="Delete"
         onClose={handleConfirmClose}
       />

@@ -210,6 +210,7 @@ function App() {
       />
       <Popup
         display="anchored"
+        closeOnOverlayClick={false}
         contentPadding={false}
         touchUi={false}
         width={350}

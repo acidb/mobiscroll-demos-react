@@ -513,6 +513,7 @@ function App() {
       <Popup
         display="bottom"
         fullScreen={true}
+        closeOnOverlayClick={false}
         contentPadding={false}
         headerText={headerText}
         anchor={anchor}

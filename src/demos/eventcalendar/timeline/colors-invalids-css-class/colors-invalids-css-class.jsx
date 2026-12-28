@@ -177,7 +177,6 @@ function App() {
   const myView = useMemo(
     () => ({
       timeline: {
-        allDay: false,
         type: 'week',
         startDay: 1,
         endDay: 5,
