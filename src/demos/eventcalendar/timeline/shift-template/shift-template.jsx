@@ -206,6 +206,10 @@ function App() {
     };
   }, []);
 
+  const handleEventDeleted = useCallback((args) => {
+    setShifts((prevShifts) => prevShifts.filter((shift) => shift.id !== args.event.id));
+  }, []);
+
   const handleEventUpdate = useCallback(
     (args) => {
       const event = args.event;
@@ -230,6 +234,7 @@ function App() {
       dragToMove={true}
       dragToResize={false}
       renderSlot={renderMySlot}
+      onEventDeleted={handleEventDeleted}
       onEventUpdate={handleEventUpdate}
       extendDefaultEvent={extendMyDefaultEvent}
       cssClass="md-shift-template"

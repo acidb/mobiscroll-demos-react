@@ -1,11 +1,14 @@
 import { dayjsTimezone, Eventcalendar, setOptions /* localeImport */ } from '@mobiscroll/react';
 import dayjs from 'dayjs';
+import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
 import { useCallback, useMemo } from 'react';
 import { dyndatetime } from '../../../../dyndatetime';
 import './36-hour-rolling-window-aircraft-view.css';
 
 dayjs.extend(utc);
+dayjs.extend(timezone);
+dayjsTimezone.dayjs = dayjs;
 
 setOptions({
   // localeJs,

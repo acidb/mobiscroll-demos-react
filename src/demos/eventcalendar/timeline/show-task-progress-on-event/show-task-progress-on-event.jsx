@@ -282,6 +282,10 @@ function App() {
     setPopupOpen(false);
   }, [isEdit, myEvents]);
 
+  const handleEventDeleted = useCallback((args) => {
+    setMyEvents((prevEvents) => prevEvents.filter((event) => event.id !== args.event.id));
+  }, []);
+
   const handleEventUpdated = useCallback(
     (args) => {
       updateEvent(args.event);
@@ -379,6 +383,7 @@ function App() {
         dragToResize={true}
         onEventClick={handleEventClick}
         onEventCreated={handleEventCreated}
+        onEventDeleted={handleEventDeleted}
         onEventUpdated={handleEventUpdated}
         renderResource={renderCustomResource}
         renderTimelineEvent={renderCustomEvent}

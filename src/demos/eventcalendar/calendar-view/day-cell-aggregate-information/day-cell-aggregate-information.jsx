@@ -418,6 +418,10 @@ function App() {
     [selectedView, setCalendarView],
   );
 
+  const handleEventDeleted = useCallback((args) => {
+    setEvents((prevEvents) => prevEvents.filter((event) => event.id !== args.event.id));
+  }, []);
+
   const handleSelectedDateChange = useCallback((args) => {
     setCurrentDate(args.date);
   }, []);
@@ -443,6 +447,7 @@ function App() {
         renderSchedulerDay={customDay}
         renderHeader={customHeader}
         onCellClick={onCellClick}
+        onEventDeleted={handleEventDeleted}
         onSelectedDateChange={handleSelectedDateChange}
       />
       <Toast isOpen={isToastOpen} message={toastMessage} onClose={handleToastClose} />

@@ -100,6 +100,7 @@ const colors = ['#ffeb3c', '#ff9900', '#f44437', '#ea1e63', '#9c26b0', '#3f51b5'
 function App() {
   const [myEvents, setMyEvents] = useState(defaultEvents);
   const [editedEvent, setEditedEvent] = useState({});
+  const [deletedEvent, setDeletedEvent] = useState(null);
 
   const [eventId, setEventId] = useState('');
   const [eventTitle, setEventTitle] = useState('');
@@ -176,11 +177,11 @@ function App() {
   const snackbarButton = useMemo(
     () => ({
       action: () => {
-        setMyEvents((prevEvents) => [...prevEvents, editedEvent]);
+        setMyEvents((prevEvents) => [...prevEvents, deletedEvent]);
       },
       text: 'Undo',
     }),
-    [editedEvent],
+    [deletedEvent],
   );
 
   const eventData = useMemo(
@@ -330,9 +331,18 @@ function App() {
     [createAddPopup],
   );
 
-  const handleEventDeleted = useCallback(() => {
+  const deleteEvent = useCallback((event) => {
+    setMyEvents((prevEvents) => prevEvents.filter((e) => e.id !== event.id));
+    setDeletedEvent(event);
     setSnackbarOpen(true);
   }, []);
+
+  const handleEventDeleted = useCallback(
+    (args) => {
+      deleteEvent(args.event);
+    },
+    [deleteEvent],
+  );
 
   const handleAddEditPopupClose = useCallback(() => {
     if (!isEdit && !isSuccess) {
@@ -343,25 +353,26 @@ function App() {
   }, [isEdit, isSuccess, myEvents]);
 
   const handleDeleteButtonClick = useCallback(() => {
-    const filteredEvents = myEvents.filter((e) => e.id !== editedEvent.id);
-    setMyEvents(filteredEvents);
+    deleteEvent(editedEvent);
     setAddEditPopupOpen(false);
-    setSnackbarOpen(true);
-  }, [editedEvent, myEvents]);
+  }, [deleteEvent, editedEvent]);
 
   const handleSnackbarClose = useCallback(() => {
     setSnackbarOpen(false);
   }, []);
 
-  const handleEventColorClick = useCallback((args) => {
-    setColorPickerAnchor(args.currentTarget);
-    setColorPickerOpen(true);
-  }, []);
+  const handleEventColorClick = useCallback(
+    (args) => {
+      setSelectedColor(eventColor);
+      setColorPickerAnchor(args.currentTarget);
+      setColorPickerOpen(true);
+    },
+    [eventColor],
+  );
 
   const handleColorChange = useCallback(
     (args) => {
       const color = args.currentTarget.getAttribute('data-value');
-      setEventColor(color);
       setSelectedColor(color);
       if (!colorPickerRef.current.s.buttons.length) {
         applySelectedColor(color);
@@ -482,7 +493,7 @@ function App() {
             <div
               key={color}
               onClick={handleColorChange}
-              className={`mds-crud-color-value ${eventColor === color ? 'mds-crud-color-value-selected' : ''}`}
+              className={`mds-crud-color-value ${selectedColor === color ? 'mds-crud-color-value-selected' : ''}`}
               data-value={color}
             >
               <div className="mds-crud-color mbsc-icon mbsc-font-icon mbsc-icon-material-check" style={{ background: color }} />
@@ -495,7 +506,7 @@ function App() {
             <div
               key={color}
               onClick={handleColorChange}
-              className={`mds-crud-color-value ${eventColor === color ? 'mds-crud-color-value-selected' : ''}`}
+              className={`mds-crud-color-value ${selectedColor === color ? 'mds-crud-color-value-selected' : ''}`}
               data-value={color}
             >
               <div className="mds-crud-color mbsc-icon mbsc-font-icon mbsc-icon-material-check" style={{ background: color }} />

@@ -400,6 +400,7 @@ function App() {
 
   const handleEventDeleted = useCallback(
     (args) => {
+      setMyEvents((prevEvents) => prevEvents.filter((event) => event.id !== args.event.id));
       calcMetrics();
       delayedSort(args.event);
     },
