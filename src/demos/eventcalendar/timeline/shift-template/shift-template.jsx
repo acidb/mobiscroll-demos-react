@@ -206,6 +206,10 @@ function App() {
     };
   }, []);
 
+  const handleEventCreated = useCallback((args) => {
+    setShifts((prevShifts) => [...prevShifts, args.event]);
+  }, []);
+
   const handleEventDeleted = useCallback((args) => {
     setShifts((prevShifts) => prevShifts.filter((shift) => shift.id !== args.event.id));
   }, []);
@@ -234,6 +238,7 @@ function App() {
       dragToMove={true}
       dragToResize={false}
       renderSlot={renderMySlot}
+      onEventCreated={handleEventCreated}
       onEventDeleted={handleEventDeleted}
       onEventUpdate={handleEventUpdate}
       extendDefaultEvent={extendMyDefaultEvent}

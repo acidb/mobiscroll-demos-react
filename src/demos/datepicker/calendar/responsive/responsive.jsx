@@ -11,9 +11,11 @@ function App() {
     () => ({
       xsmall: {
         display: 'bottom',
+        touchUi: true,
       },
       small: {
         display: 'anchored',
+        touchUi: true,
       },
       custom: {
         // Custom breakpoint

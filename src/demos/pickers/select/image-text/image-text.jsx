@@ -75,7 +75,7 @@ function App() {
     <Select
       data={myData}
       display="anchored"
-      inputStyle="outline"
+      inputStyle="box"
       itemHeight={50}
       label="Users"
       labelStyle="stacked"

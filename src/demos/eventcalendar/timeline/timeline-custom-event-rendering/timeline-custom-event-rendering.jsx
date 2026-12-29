@@ -126,6 +126,9 @@ function App() {
   const myDefaultEvent = useCallback(
     () => ({
       taskType: 'cogs',
+      bufferAfter: 60,
+      bufferBefore: 30,
+      color: '#239a21',
     }),
     [],
   );

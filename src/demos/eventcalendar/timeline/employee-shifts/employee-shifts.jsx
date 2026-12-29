@@ -464,8 +464,10 @@ function App() {
 
   const saveEvent = useCallback(
     (event) => {
-      const start = shiftDates[0];
-      const end = shiftDates[1] ? shiftDates[1] : shiftDates[0];
+      const dates = shiftDates || [];
+      // If a date is missing, use the other one, or the event's own dates
+      const start = dates[0] || dates[1] || new Date(event.start);
+      const end = dates[1] || dates[0] || new Date(event.end);
 
       const shiftStart = new Date(event.start);
       const shiftEnd = new Date(event.end);

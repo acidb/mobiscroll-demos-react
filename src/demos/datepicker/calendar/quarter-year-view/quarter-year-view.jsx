@@ -2,7 +2,6 @@ import {
   CalendarNav,
   CalendarNext,
   CalendarPrev,
-  CalendarToday,
   Datepicker,
   Segmented,
   SegmentedGroup,
@@ -88,7 +87,6 @@ function App() {
           </SegmentedGroup>
         </div>
         <CalendarPrev />
-        <CalendarToday />
         <CalendarNext />
       </>
     ),

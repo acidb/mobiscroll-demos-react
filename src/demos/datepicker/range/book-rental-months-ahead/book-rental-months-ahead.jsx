@@ -6,6 +6,7 @@ import {
   Datepicker,
   formatDate,
   getJson,
+  parseDate,
   setOptions /* localeImport */,
 } from '@mobiscroll/react';
 import { useCallback, useEffect, useState } from 'react';
@@ -217,6 +218,7 @@ function App() {
 
       for (let i = 0; i < prices.length; ++i) {
         const price = prices[i];
+        const priceDate = parseDate('YYYY-M-D', price.date);
         const booked = bookings.find((b) => formatDate('YYYY-M-D', new Date(b.checkIn)) === price.date);
         if (booked) {
           const checkIn = new Date(booked.checkIn);
@@ -234,9 +236,9 @@ function App() {
             end: newCheckOut,
           });
           endDate = checkOut;
-        } else if (new Date(price.date) >= endDate) {
+        } else if (priceDate >= endDate) {
           labels.push({
-            date: new Date(price.date),
+            date: priceDate,
             title: price.text,
             textColor: price.textColor,
           });

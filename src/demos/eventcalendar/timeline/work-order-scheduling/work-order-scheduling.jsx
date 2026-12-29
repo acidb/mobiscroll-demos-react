@@ -309,7 +309,7 @@ function App() {
       cost: popupEventBill,
       notes: popupEventNotes,
       start: popupEventDate[0],
-      end: popupEventDate[1],
+      end: popupEventDate[1] || popupEventDate[0],
       color: tempEvent.color,
       resource: checkedResources,
     };
@@ -348,7 +348,7 @@ function App() {
     setBill(event.cost);
     setNotes(event.notes);
     setDate([event.start, event.end]);
-    setCheckedResources(event.resource);
+    setCheckedResources(Array.isArray(event.resource) ? event.resource : [event.resource]);
   }, []);
 
   const titleChange = useCallback((ev) => {
@@ -573,7 +573,7 @@ function App() {
           {isEdit && (
             <div className="mbsc-button-group">
               <Button className="mbsc-button-block" color="danger" variant="outline" onClick={handleDeleteClick}>
-                Delete event
+                Delete work order
               </Button>
             </div>
           )}

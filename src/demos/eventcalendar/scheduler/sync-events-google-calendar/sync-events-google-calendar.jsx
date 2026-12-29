@@ -226,8 +226,6 @@ function App() {
     [calendarData, confirmEvent, onError],
   );
 
-  const handleCloseToast = useCallback(() => setToastOpen(false), []);
-
   useEffect(() => {
     const onSignedIn = () => {
       setIsLoggedIn(true);
@@ -332,7 +330,6 @@ function App() {
           onEventDelete={handleEventDelete}
         ></Eventcalendar>
       </div>
-      <Toast message={toastMessage} isOpen={isToastOpen} onClose={handleCloseToast} />
       <Toast isOpen={isToastOpen} message={toastMessage} onClose={handleToastClose} />
       <Confirm
         isOpen={isUpdateConfirmOpen}

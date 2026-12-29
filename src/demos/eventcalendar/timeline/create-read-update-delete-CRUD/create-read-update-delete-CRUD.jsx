@@ -190,14 +190,27 @@ function App() {
       title: eventTitle,
       description: eventDescription,
       allDay: eventAllDay,
-      start: eventStart,
-      end: eventEnd,
+      // If a date is missing, use the other one, or the event's own dates
+      start: eventStart || eventEnd || editedEvent.start,
+      end: eventEnd || eventStart || editedEvent.end,
       bufferBefore: eventBuffer,
       color: eventColor,
       free: eventStatus,
       resource: eventResource,
     }),
-    [eventId, eventTitle, eventDescription, eventAllDay, eventStart, eventEnd, eventBuffer, eventColor, eventStatus, eventResource],
+    [
+      eventId,
+      eventTitle,
+      eventDescription,
+      eventAllDay,
+      eventStart,
+      eventEnd,
+      eventBuffer,
+      eventColor,
+      eventStatus,
+      eventResource,
+      editedEvent,
+    ],
   );
 
   const addEditPopupButtons = useMemo(() => {
@@ -269,8 +282,9 @@ function App() {
   }, []);
 
   const handleDateChange = useCallback((args) => {
-    setEventStart(args.value[0]);
-    setEventEnd(args.value[1]);
+    const value = args.value || [];
+    setEventStart(value[0]);
+    setEventEnd(value[1]);
   }, []);
 
   const handleBufferChange = useCallback((ev) => {

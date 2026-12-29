@@ -30,7 +30,7 @@ function App() {
           setDisplayResults(true);
         });
       } else {
-        setDisplayResults(true);
+        setDisplayResults(false);
       }
     }, 200);
   }, []);

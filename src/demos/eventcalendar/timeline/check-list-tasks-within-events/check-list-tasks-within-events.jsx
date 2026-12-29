@@ -113,6 +113,10 @@ function App() {
     [addTask],
   );
 
+  const handleEventCreated = useCallback((args) => {
+    setEvents((prevEvents) => [...prevEvents, args.event]);
+  }, []);
+
   const handleEventDeleted = useCallback((args) => {
     setEvents((prevEvents) => prevEvents.filter((event) => event.id !== args.event.id));
   }, []);
@@ -157,6 +161,7 @@ function App() {
         extendDefaultEvent={handleDefaultEvent}
         renderResource={customResource}
         renderTimelineEventContent={customScheduleEventContent}
+        onEventCreated={handleEventCreated}
         onEventDeleted={handleEventDeleted}
       />
       <Prompt title={promptTitle} isOpen={isPromptOpen} onClose={handleClosePrompt} />

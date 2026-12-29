@@ -30,8 +30,8 @@ function App() {
       <div className="mbsc-form-group">
         <div className="mbsc-form-group-title">Input fields for date entry</div>
         <Input type="date" label="Date field" placeholder="Please Select..." />
-        <Datepicker label="Calendar" placeholder="Please select..." />
-        <Datepicker controls={['date']} label="Date scroller" placeholder="Please select..." />
+        <Datepicker label="Calendar" placeholder="Please Select..." />
+        <Datepicker controls={['date']} label="Date scroller" placeholder="Please Select..." />
       </div>
       <div className="mbsc-form-group">
         <div className="mbsc-form-group-title">Input fields for number entry</div>

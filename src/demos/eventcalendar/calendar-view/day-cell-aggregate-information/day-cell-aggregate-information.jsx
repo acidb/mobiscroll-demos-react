@@ -418,6 +418,10 @@ function App() {
     [selectedView, setCalendarView],
   );
 
+  const handleEventCreated = useCallback((args) => {
+    setEvents((prevEvents) => [...prevEvents, args.event]);
+  }, []);
+
   const handleEventDeleted = useCallback((args) => {
     setEvents((prevEvents) => prevEvents.filter((event) => event.id !== args.event.id));
   }, []);
@@ -447,6 +451,7 @@ function App() {
         renderSchedulerDay={customDay}
         renderHeader={customHeader}
         onCellClick={onCellClick}
+        onEventCreated={handleEventCreated}
         onEventDeleted={handleEventDeleted}
         onSelectedDateChange={handleSelectedDateChange}
       />

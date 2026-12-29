@@ -74,7 +74,7 @@ function App() {
               select="range"
               min={min}
               max={max}
-              pages={2}
+              responsive={{ xsmall: { pages: 1 }, medium: { pages: 2 } }}
               label="Pick your flight"
               inputStyle="outline"
               labelStyle="stacked"
@@ -85,7 +85,15 @@ function App() {
 
         <div className="mbsc-row">
           <div className="mbsc-col-6">
-            <Datepicker controls={['calendar']} select="range" startInput={start} endInput={end} min={min} max={max} pages={2} />
+            <Datepicker
+              controls={['calendar']}
+              select="range"
+              startInput={start}
+              endInput={end}
+              min={min}
+              max={max}
+              responsive={{ xsmall: { pages: 1 }, medium: { pages: 2 } }}
+            />
             <Input ref={setStart} label="Outbound" inputStyle="outline" labelStyle="stacked" placeholder="Please Select..." />
           </div>
           <div className="mbsc-col-6">
@@ -101,7 +109,7 @@ function App() {
               endInput={endInv}
               min={min}
               max={max}
-              pages={2}
+              responsive={{ xsmall: { pages: 1 }, medium: { pages: 2 } }}
               invalid={invalid}
               inRangeInvalid={true}
             />
@@ -140,7 +148,7 @@ function App() {
               endInput={endBooking}
               min={min}
               max={max}
-              pages={2}
+              responsive={{ xsmall: { pages: 1 }, medium: { pages: 2 } }}
               label="Outbound"
               inputStyle="outline"
               labelStyle="stacked"
@@ -170,7 +178,7 @@ function App() {
               select="range"
               min={min}
               max={max}
-              pages={2}
+              responsive={{ xsmall: { pages: 1 }, medium: { pages: 2 } }}
               ref={setInst}
               buttons={buttons}
               value={val}

@@ -40,7 +40,7 @@ function App() {
   const loadEvents = useCallback(() => {
     setLoading(true);
     googleCalendarSync
-      .getEvents(CALENDAR_ID, firstDay, lastDay)
+      .getEvents(CALENDAR_ID, firstDay.current, lastDay.current)
       .then((resp) => {
         setLoading(false);
         setEvents(resp);

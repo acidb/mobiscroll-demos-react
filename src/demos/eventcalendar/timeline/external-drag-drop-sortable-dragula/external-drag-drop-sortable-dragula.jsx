@@ -443,7 +443,7 @@ function App() {
             externalResourceDrop={true}
             onEventCreated={handleEventCreated}
             onResourceCreated={handleResourceCreated}
-            onEventDelete={handleEventDeleted}
+            onEventDeleted={handleEventDeleted}
           />
         </div>
       </div>

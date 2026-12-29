@@ -146,6 +146,10 @@ function App() {
     [confirmOpen, deleteSelectedEvents],
   );
 
+  const handleEventCreated = useCallback((args) => {
+    setMyEvents((prevEvents) => [...prevEvents, ...args.eventItems.map((item) => item.event)]);
+  }, []);
+
   const handleEventDelete = useCallback(() => {
     if (!confirmOpen) {
       deleteSelectedEvents();
@@ -274,6 +278,7 @@ function App() {
               resources={myResources}
               selectMultipleEvents={true}
               selectedEvents={mySelectedEvents}
+              onEventCreated={handleEventCreated}
               onEventDelete={handleEventDelete}
               onEventUpdate={handleEventUpdate}
               onPageLoading={handlePageLoading}

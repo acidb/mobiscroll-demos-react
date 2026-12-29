@@ -878,6 +878,7 @@ function App() {
           aggregateEvents[resource.id + +date] = {
             id: resource.id + +date,
             isSummary: true,
+            editable: false,
             allDay: true,
             start: new Date(date),
             end: new Date(date),
@@ -904,21 +905,21 @@ function App() {
   );
 
   const updateCalendarEvents = useCallback(
-    (inst) => {
+    (inst, events) => {
       const dailyEvents = inst.getEvents();
       const updatedSummaries = getAggregateEvents(dailyEvents);
-      setEventsWithSummaries([...myEvents, ...updatedSummaries]);
+      setEventsWithSummaries([...events, ...updatedSummaries]);
     },
-    [getAggregateEvents, myEvents],
+    [getAggregateEvents],
   );
 
   const handlePageLoading = useCallback(
     (args, inst) => {
       firstViewDay.current = new Date(args.firstDay);
       lastViewDay.current = new Date(args.lastDay);
-      setTimeout(() => updateCalendarEvents(inst));
+      setTimeout(() => updateCalendarEvents(inst, myEvents));
     },
-    [updateCalendarEvents],
+    [myEvents, updateCalendarEvents],
   );
 
   const handleEventUpdated = useCallback(
@@ -926,25 +927,27 @@ function App() {
       const updatedEvent = args.event;
       const index = myEvents.indexOf(updatedEvent);
       myEvents.splice(index, 1, updatedEvent);
-      setTimeout(() => updateCalendarEvents(inst));
+      setTimeout(() => updateCalendarEvents(inst, myEvents));
     },
     [myEvents, updateCalendarEvents],
   );
 
   const handleEventCreated = useCallback(
     (args, inst) => {
-      setEvents((prevEvents) => [...prevEvents, args.event]);
-      setTimeout(() => updateCalendarEvents(inst));
+      const newEvents = [...myEvents, args.event];
+      setEvents(newEvents);
+      setTimeout(() => updateCalendarEvents(inst, newEvents));
     },
-    [updateCalendarEvents],
+    [myEvents, updateCalendarEvents],
   );
 
   const handleEventDeleted = useCallback(
     (args, inst) => {
-      setEvents((prevEvents) => prevEvents.filter((item) => item.id !== args.event.id));
-      setTimeout(() => updateCalendarEvents(inst));
+      const newEvents = myEvents.filter((item) => item.id !== args.event.id);
+      setEvents(newEvents);
+      setTimeout(() => updateCalendarEvents(inst, newEvents));
     },
-    [updateCalendarEvents],
+    [myEvents, updateCalendarEvents],
   );
 
   const customResource = useCallback((res) => {
