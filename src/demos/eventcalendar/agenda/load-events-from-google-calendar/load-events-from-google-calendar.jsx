@@ -33,6 +33,7 @@ function App() {
 
   const firstDay = useRef();
   const lastDay = useRef();
+  const lastRequest = useRef(0);
 
   const handleError = useCallback((resp) => {
     setToastMessage(typeof resp === 'string' ? resp : resp?.error || resp?.result?.error?.message || 'An error occurred');
@@ -41,16 +42,25 @@ function App() {
 
   const loadEvents = useCallback(() => {
     setTimeout(() => {
+      const request = ++lastRequest.current;
+
       setLoading(true);
       googleCalendarSync
         .getEvents(CALENDAR_ID, firstDay.current, lastDay.current)
         .then((resp) => {
+          // Skip outdated answers: only the last request counts
+          if (request !== lastRequest.current) {
+            return;
+          }
+
           setEvents(resp);
           setLoading(false);
         })
         .catch((error) => {
-          setLoading(false);
-          handleError(error);
+          if (request === lastRequest.current) {
+            setLoading(false);
+            handleError(error);
+          }
         });
     });
   }, [handleError]);

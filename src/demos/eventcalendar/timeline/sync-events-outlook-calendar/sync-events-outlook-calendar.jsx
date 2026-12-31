@@ -23,7 +23,6 @@ setOptions({
 function App() {
   const [myEvents, setEvents] = useState([]);
   const [myCalendars, setCalendars] = useState([]);
-  const [calendarIds, setCalendarIds] = useState([]);
   const [calendarData, setCalendarData] = useState({});
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [editable, setEditable] = useState(false);
@@ -45,6 +44,9 @@ function App() {
   const debounce = useRef();
   const startDate = useRef();
   const endDate = useRef();
+  const calendarIds = useRef([]);
+  const lastRequest = useRef(0);
+  const lastSession = useRef(0);
 
   const myView = useMemo(() => ({ timeline: { type: 'week', eventDisplay: 'fill' } }), []);
 
@@ -52,6 +54,34 @@ function App() {
     setToastMessage(resp.message);
     setToastOpen(true);
   }, []);
+
+  const loadEvents = useCallback(() => {
+    const request = ++lastRequest.current;
+
+    setLoading(true);
+    // An error that getEvents() throws at once goes to the same catch
+    Promise.resolve()
+      .then(() => outlookCalendarSync.getEvents(calendarIds.current, startDate.current, endDate.current))
+      .then((resp) => {
+        // Skip outdated answers: only the last request counts
+        if (request !== lastRequest.current) {
+          return;
+        }
+
+        resp.forEach((event) => {
+          event.resource = event.outlookCalendarId;
+        });
+        // Leave out the calendars that were switched off in the meantime
+        setEvents(resp.filter((event) => calendarIds.current.includes(event.outlookCalendarId)));
+        setLoading(false);
+      })
+      .catch((error) => {
+        if (request === lastRequest.current) {
+          setLoading(false);
+          onError(error);
+        }
+      });
+  }, [onError]);
 
   const onPopupClose = useCallback(() => {
     setPopupOpen(false);
@@ -89,30 +119,17 @@ function App() {
       const updatedCalendarData = { ...calendarData, [calendarId]: { ...calendarData[calendarId], checked } };
       setCalendarData(updatedCalendarData);
       if (checked) {
-        setLoading(true);
-        setCalendarIds((calIds) => [...calIds, calendarId]);
-        outlookCalendarSync
-          .getEvents([calendarId], startDate.current, endDate.current)
-          .then((events) => {
-            const newResource = calendarData[calendarId];
-            setLoading(false);
-            setResources((resources) => [...resources, { id: calendarId, name: newResource.name, color: newResource.color }]);
-            events.forEach((event) => {
-              event.resource = event.outlookCalendarId;
-            });
-            setEvents((oldEvents) => [...oldEvents, ...events]);
-          })
-          .catch((error) => {
-            setLoading(false);
-            onError(error);
-          });
+        calendarIds.current = [...calendarIds.current, calendarId];
+        const newResource = calendarData[calendarId];
+        setResources((resources) => [...resources, { id: calendarId, name: newResource.name, color: newResource.color }]);
+        loadEvents();
       } else {
         setResources((resources) => resources.filter((item) => item.id !== calendarId));
-        setCalendarIds((calIds) => calIds.filter((item) => item !== calendarId));
+        calendarIds.current = calendarIds.current.filter((item) => item !== calendarId);
         setEvents((oldEvents) => oldEvents.filter((item) => item.outlookCalendarId !== calendarId));
       }
     },
-    [calendarData, onError],
+    [calendarData, loadEvents],
   );
 
   const renderMyHeader = useCallback(
@@ -158,25 +175,12 @@ function App() {
       startDate.current = args.viewStart;
       endDate.current = args.viewEnd;
       debounce.current = setTimeout(() => {
-        if (outlookCalendarSync.isSignedIn()) {
-          setLoading(true);
-          outlookCalendarSync
-            .getEvents(calendarIds, startDate.current, endDate.current)
-            .then((resp) => {
-              resp.forEach((event) => {
-                event.resource = event.outlookCalendarId;
-              });
-              setEvents(resp);
-              setLoading(false);
-            })
-            .catch((error) => {
-              setLoading(false);
-              onError(error);
-            });
+        if (calendarIds.current.length) {
+          loadEvents();
         }
       }, 200);
     },
-    [calendarIds, onError],
+    [loadEvents],
   );
 
   const handleEventCreate = useCallback(
@@ -189,9 +193,15 @@ function App() {
           setToastMessage('This calendar is readonly');
           setToastOpen(true);
         } else {
+          const session = lastSession.current;
           outlookCalendarSync
             .addEvent(calendarId, event)
             .then((newEvent) => {
+              // Skip the answer after a log-out
+              if (session !== lastSession.current) {
+                return;
+              }
+
               newEvent.resource = event.resource;
               setEvents((oldEvents) => [...oldEvents, newEvent]);
               setToastMessage('Event created in "' + calendarData[calendarId].name + '" calendar');
@@ -227,14 +237,20 @@ function App() {
     (result) => {
       if (result) {
         const calendarId = confirmEvent.outlookCalendarId;
+        const session = lastSession.current;
         outlookCalendarSync
           .updateEvent(calendarId, confirmEvent)
           .then(() => {
+            // Skip the answer after a log-out
+            if (session !== lastSession.current) {
+              return;
+            }
+
             setToastMessage('Event updated on "' + calendarData[calendarId].name + '" calendar');
             setToastOpen(true);
           })
           .catch((error) => {
-            setEvents((oldEvents) => [...oldEvents.filter((item) => item.id !== confirmEvent.id), confirmOldEvent]);
+            setEvents((oldEvents) => oldEvents.map((item) => (item.id === confirmEvent.id ? confirmOldEvent : item)));
             onError(error);
           });
       } else {
@@ -249,9 +265,15 @@ function App() {
     (result) => {
       if (result) {
         const calendarId = confirmEvent.outlookCalendarId;
+        const session = lastSession.current;
         outlookCalendarSync
           .deleteEvent(calendarId, confirmEvent)
           .then(() => {
+            // Skip the answer after a log-out
+            if (session !== lastSession.current) {
+              return;
+            }
+
             setEvents((oldEvents) => oldEvents.filter((item) => item.id !== confirmEvent.id));
             setToastMessage('Event deleted from "' + calendarData[calendarId].name + '" calendar');
             setToastOpen(true);
@@ -267,10 +289,17 @@ function App() {
 
   useEffect(() => {
     const onSignedIn = () => {
+      const session = ++lastSession.current;
+
       setIsLoggedIn(true);
       outlookCalendarSync
         .getCalendars()
         .then((calendars) => {
+          // Skip the answer after a log-out
+          if (session !== lastSession.current) {
+            return;
+          }
+
           const newCalendarIds = [];
           const newResources = [];
           const calData = {};
@@ -287,12 +316,11 @@ function App() {
             }
           }
 
-          setCalendarIds(newCalendarIds);
+          calendarIds.current = newCalendarIds;
           setResources(newResources);
           setCalendarData(calData);
           setReadonlyCalendars(readonlyCals);
           setCalendars(calendars);
-          setLoading(true);
           setInvalids([
             {
               recurring: {
@@ -303,26 +331,24 @@ function App() {
             },
           ]);
 
-          return outlookCalendarSync.getEvents(newCalendarIds, startDate.current, endDate.current);
-        })
-        .then((events) => {
-          events.forEach((event) => {
-            event.resource = event.outlookCalendarId;
-          });
-          setEvents(events);
-          setLoading(false);
+          loadEvents();
         })
         .catch((error) => {
-          setLoading(false);
-          onError(error);
+          if (session === lastSession.current) {
+            onError(error);
+          }
         });
     };
 
     const onSignedOut = () => {
+      // The answers of running requests are outdated too
+      ++lastRequest.current;
+      ++lastSession.current;
+      setLoading(false);
       setIsLoggedIn(false);
       setEditable(false);
       setCalendars([]);
-      setCalendarIds([]);
+      calendarIds.current = [];
       setCalendarData({});
       setEvents([]);
       setResources([]);
@@ -336,7 +362,7 @@ function App() {
       onSignedIn: onSignedIn,
       onSignedOut: onSignedOut,
     });
-  }, [onError]);
+  }, [onError, loadEvents]);
 
   return (
     <Page className={'md-sync-events-outlook-cont ' + (isLoading ? 'md-loading-events' : '')}>

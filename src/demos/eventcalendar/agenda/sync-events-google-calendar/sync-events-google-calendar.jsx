@@ -20,7 +20,6 @@ setOptions({
 
 function App() {
   const [calendarData, setCalendarData] = useState([]);
-  const [calendarIds, setCalendarIds] = useState([]);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isLoading, setLoading] = useState(false);
   const [isPopupOpen, setPopupOpen] = useState(false);
@@ -34,6 +33,9 @@ function App() {
   const buttonRef = useRef();
   const startDate = useRef();
   const endDate = useRef();
+  const calendarIds = useRef([]);
+  const lastRequest = useRef(0);
+  const lastSession = useRef(0);
   const timer = useRef();
 
   const myView = useMemo(() => ({ agenda: { type: 'month' } }), []);
@@ -42,6 +44,29 @@ function App() {
     setToastMessage(typeof resp === 'string' ? resp : resp?.error || resp?.result?.error?.message || 'An error occurred');
     setToastOpen(true);
   }, []);
+
+  const loadEvents = useCallback(() => {
+    const request = ++lastRequest.current;
+
+    setLoading(true);
+    googleCalendarSync
+      .getEvents(calendarIds.current, startDate.current, endDate.current)
+      .then((resp) => {
+        // Skip outdated answers: only the last request counts
+        if (request !== lastRequest.current) {
+          return;
+        }
+
+        setEvents(resp);
+        setLoading(false);
+      })
+      .catch((error) => {
+        if (request === lastRequest.current) {
+          setLoading(false);
+          handleError(error);
+        }
+      });
+  }, [handleError]);
 
   const handleToastClose = useCallback(() => {
     setToastOpen(false);
@@ -61,22 +86,12 @@ function App() {
       endDate.current = args.viewEnd;
       clearTimeout(timer.current);
       timer.current = setTimeout(() => {
-        if (googleCalendarSync.isSignedIn()) {
-          setLoading(true);
-          googleCalendarSync
-            .getEvents(calendarIds, startDate.current, endDate.current)
-            .then((resp) => {
-              setEvents(resp);
-              setLoading(false);
-            })
-            .catch((error) => {
-              setLoading(false);
-              handleError(error);
-            });
+        if (calendarIds.current.length) {
+          loadEvents();
         }
       }, 200);
     },
-    [calendarIds, handleError],
+    [loadEvents],
   );
 
   const toggleCalendar = useCallback(
@@ -84,26 +99,11 @@ function App() {
       const checked = ev.target.checked;
       const calendarId = ev.target.value;
       const updatedCalendarData = { ...calendarData, [calendarId]: { ...calendarData[calendarId], checked } };
-      const newCalendarIds = checked ? [...calendarIds, calendarId] : calendarIds.filter((id) => id !== calendarId);
+      calendarIds.current = checked ? [...calendarIds.current, calendarId] : calendarIds.current.filter((id) => id !== calendarId);
       setCalendarData(updatedCalendarData);
-      setCalendarIds(newCalendarIds);
-      if (newCalendarIds.length === 0) {
-        setEvents([]);
-        return;
-      }
-      setLoading(true);
-      googleCalendarSync
-        .getEvents(newCalendarIds, startDate.current, endDate.current)
-        .then((events) => {
-          setLoading(false);
-          setEvents(events);
-        })
-        .catch((error) => {
-          setLoading(false);
-          handleError(error);
-        });
+      loadEvents();
     },
-    [calendarData, calendarIds, handleError],
+    [calendarData, loadEvents],
   );
 
   const openPopup = useCallback(() => {
@@ -147,10 +147,17 @@ function App() {
 
   useEffect(() => {
     const onSignedIn = () => {
+      const session = ++lastSession.current;
+
       setIsLoggedIn(true);
       googleCalendarSync
         .getCalendars()
         .then((calendars) => {
+          // Skip the answer after a log-out
+          if (session !== lastSession.current) {
+            return;
+          }
+
           const newCalendarIds = [];
           const newCalendarData = {};
 
@@ -161,26 +168,26 @@ function App() {
             newCalendarData[c.id] = { checked: true };
           }
 
-          setCalendarIds(newCalendarIds);
+          calendarIds.current = newCalendarIds;
           setCalendarData(newCalendarData);
           setCalendars(calendars);
-          setLoading(true);
 
-          return googleCalendarSync.getEvents(newCalendarIds, startDate.current, endDate.current);
-        })
-        .then((events) => {
-          setEvents(events);
-          setLoading(false);
+          loadEvents();
         })
         .catch((error) => {
-          setLoading(false);
-          handleError(error);
+          if (session === lastSession.current) {
+            handleError(error);
+          }
         });
     };
 
     const onSignedOut = () => {
+      // The answers of running requests are outdated too
+      ++lastRequest.current;
+      ++lastSession.current;
+      setLoading(false);
       setCalendars([]);
-      setCalendarIds([]);
+      calendarIds.current = [];
       setCalendarData({});
       setIsLoggedIn(false);
       setEvents([]);
@@ -194,7 +201,7 @@ function App() {
       onSignedIn: onSignedIn,
       onSignedOut: onSignedOut,
     });
-  }, [handleError]);
+  }, [handleError, loadEvents]);
 
   return (
     <>
