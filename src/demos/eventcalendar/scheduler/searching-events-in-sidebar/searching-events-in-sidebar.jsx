@@ -14,6 +14,8 @@ function App() {
   const [displayResults, setDisplayResults] = useState(false);
 
   const calInst = useRef();
+  const lastRequest = useRef(0);
+  const lastSearch = useRef(0);
   const timer = useRef(null);
 
   const calView = useMemo(() => ({ scheduler: { type: 'week' } }), []);
@@ -21,11 +23,17 @@ function App() {
 
   const handleInputChange = useCallback((ev) => {
     const searchText = ev.target.value;
+    const search = ++lastSearch.current;
 
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       if (searchText.length > 0) {
         getJson('https://node.mobiscroll.com/trial/searchevents/?text=' + searchText, (data) => {
+          // Skip outdated results: only the last search counts
+          if (search !== lastSearch.current) {
+            return;
+          }
+
           setListEvents(data);
           setDisplayResults(true);
         });
@@ -36,11 +44,17 @@ function App() {
   }, []);
 
   const handlePageLoading = useCallback((args) => {
+    const request = ++lastRequest.current;
     const start = formatDate('YYYY-MM-DD', args.viewStart);
     const end = formatDate('YYYY-MM-DD', args.viewEnd);
 
     setTimeout(() => {
       getJson('https://node.mobiscroll.com/trial/searchevents/?start=' + start + '&end=' + end, (data) => {
+        // Skip outdated answers: only the last request counts
+        if (request !== lastRequest.current) {
+          return;
+        }
+
         setCalEvents(data);
       });
     });

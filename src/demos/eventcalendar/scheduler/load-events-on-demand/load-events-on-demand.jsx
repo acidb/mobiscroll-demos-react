@@ -1,5 +1,5 @@
 import { Eventcalendar, getJson, setOptions, Toast /* localeImport */ } from '@mobiscroll/react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 setOptions({
   // themeJs,
@@ -9,6 +9,7 @@ setOptions({
 function App() {
   const [myEvents, setEvents] = useState([]);
   const [isToastOpen, setToastOpen] = useState(false);
+  const lastRequest = useRef(0);
 
   const myView = useMemo(
     () => ({
@@ -22,11 +23,17 @@ function App() {
   }, []);
 
   const handlePageLoading = useCallback((args) => {
+    const request = ++lastRequest.current;
     const year = args.month.getFullYear();
     const month = args.month.getMonth();
     const day = args.firstDay.getDate();
 
     getJson('https://node.mobiscroll.com/trial/weeklyevents/?year=' + year + '&month=' + month + '&day=' + day, (data) => {
+      // Skip outdated answers: only the last request counts
+      if (request !== lastRequest.current) {
+        return;
+      }
+
       const newEvents = [];
 
       for (const value of data) {
@@ -45,7 +52,7 @@ function App() {
   }, []);
 
   return (
-    <div>
+    <>
       <Eventcalendar
         // drag
         data={myEvents}
@@ -53,7 +60,7 @@ function App() {
         onPageLoading={handlePageLoading}
       />
       <Toast message="New events loaded" isOpen={isToastOpen} onClose={handleCloseToast} />
-    </div>
+    </>
   );
 }
 

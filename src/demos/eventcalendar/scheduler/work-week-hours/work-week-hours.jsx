@@ -66,7 +66,7 @@ function App() {
   }, []);
 
   return (
-    <div>
+    <>
       <Eventcalendar
         dragToCreate={true}
         dragToMove={true}
@@ -77,7 +77,7 @@ function App() {
         onEventUpdateFailed={handleEventUpdateFailed}
       />
       <Toast message={toastText} isOpen={isToastOpen} onClose={handleCloseToast} />
-    </div>
+    </>
   );
 }
 

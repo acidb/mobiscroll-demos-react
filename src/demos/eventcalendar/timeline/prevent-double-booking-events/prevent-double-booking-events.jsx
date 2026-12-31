@@ -96,7 +96,7 @@ function App() {
   }, []);
 
   return (
-    <div>
+    <>
       <Eventcalendar
         data={myEvents}
         resources={myResources}
@@ -110,7 +110,7 @@ function App() {
         onEventCreateFailed={handleEventFailed}
       />
       <Toast message="Make sure not to double book" isOpen={isToastOpen} onClose={handleCloseToast} />
-    </div>
+    </>
   );
 }
 

@@ -979,7 +979,7 @@ function App() {
   }, []);
 
   return (
-    <div>
+    <>
       <Eventcalendar
         ref={calRef}
         view={viewSettings}
@@ -1198,7 +1198,7 @@ function App() {
           </RadioGroup>
         </div>
       </Popup>
-    </div>
+    </>
   );
 }
 

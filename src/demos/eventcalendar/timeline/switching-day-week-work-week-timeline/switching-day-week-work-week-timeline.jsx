@@ -174,7 +174,7 @@ function App() {
   }, []);
 
   return (
-    <div>
+    <>
       <Eventcalendar
         // drag
         view={calView}
@@ -188,7 +188,7 @@ function App() {
         cssClass="md-switching-timeline-view-cont"
       />
       <Toast message="Can't schedule outside of working hours" isOpen={isToastOpen} onClose={handleCloseToast} />
-    </div>
+    </>
   );
 }
 

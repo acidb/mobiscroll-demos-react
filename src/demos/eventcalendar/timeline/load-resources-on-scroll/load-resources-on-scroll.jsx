@@ -1,5 +1,5 @@
 import { Eventcalendar, formatDate, getJson, setOptions, Toast /* localeImport */ } from '@mobiscroll/react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import './load-resources-on-scroll.css';
 
 setOptions({
@@ -39,6 +39,8 @@ function App() {
   const [myEvents, setEvents] = useState([]);
   const [myResources, setResources] = useState(myRes);
   const [isToastOpen, setToastOpen] = useState(false);
+  const lastRequest = useRef(0);
+
   const handleToastClose = useCallback(() => {
     setToastOpen(false);
   }, []);
@@ -55,6 +57,7 @@ function App() {
 
   const handleVirtualLoading = useCallback(
     (args) => {
+      const request = ++lastRequest.current;
       const start = formatDate('YYYY-MM-DD', args.viewStart);
       const end = formatDate('YYYY-MM-DD', args.viewEnd);
       const isEndLoaded = myResources[myResources.length - 1].id > args.resourceEnd;
@@ -75,6 +78,11 @@ function App() {
           '&load=' +
           (!isEndLoaded ? args.resourceEnd : 0),
         (data) => {
+          // Skip outdated answers: only the last request counts
+          if (request !== lastRequest.current) {
+            return;
+          }
+
           if (data.resources) {
             setResources([...myResources, ...data.resources]);
           }

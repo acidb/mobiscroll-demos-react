@@ -194,7 +194,7 @@ function App() {
   );
 
   return (
-    <div>
+    <>
       <Eventcalendar
         data={myEvents}
         resources={myResources}
@@ -231,7 +231,7 @@ function App() {
           </SegmentedGroup>
         </div>
       </Popup>
-    </div>
+    </>
   );
 }
 

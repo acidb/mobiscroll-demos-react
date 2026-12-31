@@ -75,7 +75,7 @@ function App() {
   }, []);
 
   return (
-    <div>
+    <>
       <Eventcalendar
         data={myEvents}
         view={myView}
@@ -88,7 +88,7 @@ function App() {
         onEventUpdateFailed={handleEventUpdateFailed}
       />
       <Toast message={toastText} isOpen={isToastOpen} onClose={handleCloseToast} />
-    </div>
+    </>
   );
 }
 

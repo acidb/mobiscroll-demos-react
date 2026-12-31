@@ -263,6 +263,7 @@ const responsivePopup = {
 function App() {
   const [myEvents, setMyEvents] = useState(defaultEvents);
   const [tempEvent, setTempEvent] = useState(null);
+  const [deletedEvent, setDeletedEvent] = useState(null);
   const [isPopupOpen, setPopupOpen] = useState(false);
   const [isEdit, setEdit] = useState(false);
   const [anchor, setAnchor] = useState(null);
@@ -281,11 +282,11 @@ function App() {
   const snackbarButton = useMemo(
     () => ({
       action: () => {
-        setMyEvents([...myEvents, tempEvent]);
+        setMyEvents((prevEvents) => [...prevEvents, deletedEvent]);
       },
       text: 'Undo',
     }),
-    [myEvents, tempEvent],
+    [deletedEvent],
   );
 
   const checkboxChange = useCallback(
@@ -336,7 +337,7 @@ function App() {
   const deleteEvent = useCallback(
     (event) => {
       setMyEvents(myEvents.filter((item) => item.id !== event.id));
-      setTempEvent(event);
+      setDeletedEvent(event);
       setSnackbarOpen(true);
     },
     [myEvents],
@@ -491,7 +492,7 @@ function App() {
   );
 
   return (
-    <div>
+    <>
       <Eventcalendar
         className="md-work-order-scheduling"
         view={viewSettings}
@@ -580,7 +581,7 @@ function App() {
         </div>
       </Popup>
       <Snackbar message="Event deleted" isOpen={isSnackbarOpen} onClose={handleSnackbarClose} button={snackbarButton} />
-    </div>
+    </>
   );
 }
 

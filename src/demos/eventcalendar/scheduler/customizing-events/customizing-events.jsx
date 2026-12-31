@@ -188,7 +188,7 @@ function App() {
   }, []);
 
   return (
-    <div>
+    <>
       <Eventcalendar
         // drag
         renderSchedulerEvent={customScheduleEvent}
@@ -197,7 +197,7 @@ function App() {
         data={myEvents}
       />
       <Toast message="Edit clicked" isOpen={isToastOpen} onClose={handleCloseToast} />
-    </div>
+    </>
   );
 }
 

@@ -76,6 +76,7 @@ const responsivePopup = {
 function App() {
   const [myMeals, setMyMeals] = useState([]);
   const [tempMeal, setTempMeal] = useState(null);
+  const [deletedMeal, setDeletedMeal] = useState(null);
   const [isPopupOpen, setPopupOpen] = useState(false);
   const [isEdit, setEdit] = useState(false);
   const [name, setName] = useState('');
@@ -114,7 +115,7 @@ function App() {
   const deleteEvent = useCallback(
     (event) => {
       setMyMeals(myMeals.filter((item) => item.id !== event.id));
-      setTempMeal(event);
+      setDeletedMeal(event);
       setSnackbarOpen(true);
     },
     [myMeals],
@@ -279,7 +280,7 @@ function App() {
   }, []);
 
   return (
-    <div>
+    <>
       <Eventcalendar
         view={viewSettings}
         data={myMeals}
@@ -334,12 +335,12 @@ function App() {
         onClose={handleSnackbarClose}
         button={{
           action: () => {
-            setMyMeals((prevEvents) => [...prevEvents, tempMeal]);
+            setMyMeals((prevEvents) => [...prevEvents, deletedMeal]);
           },
           text: 'Undo',
         }}
       />
-    </div>
+    </>
   );
 }
 
