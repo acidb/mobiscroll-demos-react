@@ -1,4 +1,4 @@
-import { Datepicker, Eventcalendar, getJson, setOptions } from '@mobiscroll/react';
+import { Datepicker, Eventcalendar, getJson, setOptions /* localeImport */ } from '@mobiscroll/react';
 import { useCallback, useEffect, useState } from 'react';
 import './navigate-from-external-date-picker.css';
 

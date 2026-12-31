@@ -15,7 +15,7 @@ import {
   Textarea,
   updateRecurringEvent /* localeImport */,
 } from '@mobiscroll/react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { dyndatetime } from '../../../../dyndatetime';
 import './recurring-event-add-edit-dialog.css';
 
@@ -123,6 +123,13 @@ function getWeekDayNum(date) {
   return Math.ceil(date.getDate() / 7);
 }
 
+// Returns the last day of a series, an end before the event's time leaves that day out
+function getLastDay(until, start) {
+  const d = new Date(until);
+  d.setHours(d.getHours() - start.getHours(), d.getMinutes() - start.getMinutes(), d.getSeconds() - start.getSeconds());
+  return d;
+}
+
 function getMonthDays(month) {
   const day30 = [2, 4, 6, 9, 11];
   const newValues = [];
@@ -135,6 +142,7 @@ function getMonthDays(month) {
 }
 
 function App() {
+  const calRef = useRef(null);
   const [myEvents, setMyEvents] = useState(defaultEvents);
   const [tempEvent, setTempEvent] = useState(null);
   const [isOpen, setOpen] = useState(false);
@@ -200,9 +208,9 @@ function App() {
     setRepeatData(repeatData.filter((item) => item.value !== 'custom-value'));
   }, [repeatData]);
 
-  const navigateTo = useCallback(() => {
-    const rec = tempEvent.recurring;
-    const d = new Date(tempEvent.start);
+  const navigateTo = useCallback((event) => {
+    const rec = event.recurring;
+    const d = new Date(event.start);
     let nextYear = 0;
 
     // Navigate the calendar to the correct view
@@ -214,10 +222,22 @@ function App() {
     } else {
       setSelectedDate(d);
     }
-  }, [tempEvent]);
+  }, []);
+
+  // Without an earlier event, this and the following events are the whole series
+  const isWholeSeries = useCallback(() => {
+    const seriesStart = new Date(originalRecurringEvent.start);
+    const start = new Date(eventOccurrence.start);
+    return (
+      recurringEditMode === 'following' &&
+      // A series without a start date has earlier events too
+      seriesStart <= start &&
+      !calRef.current.getEvents(seriesStart, start).some((event) => event.id === originalRecurringEvent.id && new Date(event.start) < start)
+    );
+  }, [eventOccurrence, originalRecurringEvent, recurringEditMode]);
 
   const deleteRecurringEvent = useCallback(() => {
-    switch (recurringEditMode) {
+    switch (isWholeSeries() ? 'all' : recurringEditMode) {
       case 'following': {
         const newE = { ...originalRecurringEvent };
         // The end date is included, so end the series right before the deleted event
@@ -248,7 +268,7 @@ function App() {
     }
     setOpen(false);
     setRecurringEditOpen(false);
-  }, [myEvents, originalRecurringEvent, recurringEditMode, tempEvent]);
+  }, [isWholeSeries, myEvents, originalRecurringEvent, recurringEditMode, tempEvent]);
 
   const getCustomRule = useCallback(() => {
     let recurringRule;
@@ -303,7 +323,8 @@ function App() {
 
         switch (condition) {
           case 'until':
-            recurringRule.until = untilDate;
+            // The last day is included
+            recurringRule.until = untilDate && untilDate + 'T23:59:59';
             break;
           case 'count':
             recurringRule.count = occurrences;
@@ -345,7 +366,7 @@ function App() {
     }
 
     // Navigate the calendar
-    navigateTo();
+    navigateTo(newEv);
     // Close the popup
     setOpen(false);
   }, [
@@ -481,8 +502,9 @@ function App() {
           }
 
           if (rec.until) {
-            setUntilDate(rec.until);
-            customText += ' until ' + formatDate('MMMM D, YYYY', new Date(rec.until));
+            const lastDay = getLastDay(rec.until, d);
+            setUntilDate(formatDate('YYYY-MM-DD', lastDay));
+            customText += ' until ' + formatDate('MMMM D, YYYY', lastDay);
           } else if (rec.count) {
             customText += ', ' + rec.count + ' times';
           }
@@ -789,7 +811,11 @@ function App() {
             // Update event
             let newEventList = [...myEvents];
             const index = newEventList.findIndex((x) => x.id === events.updatedEvent.id);
-            newEventList[index] = events.updatedEvent;
+            if (isWholeSeries()) {
+              newEventList.splice(index, 1);
+            } else {
+              newEventList[index] = events.updatedEvent;
+            }
 
             // Add new event
             if (events.newEvent) {
@@ -815,6 +841,7 @@ function App() {
       editFromPopup,
       eventOccurrence,
       getCustomRule,
+      isWholeSeries,
       myEvents,
       newEvent,
       originalRecurringEvent,
@@ -841,6 +868,7 @@ function App() {
   return (
     <>
       <Eventcalendar
+        ref={calRef}
         view={myView}
         data={myEvents}
         clickToCreate="double"

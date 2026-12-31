@@ -41,7 +41,7 @@ function App() {
   const calendarIds = useMemo(() => calendars.map((cal) => cal.id), [calendars]);
 
   const onError = useCallback((resp) => {
-    setToastMessage(resp.error ? resp.error : resp.result.error.message);
+    setToastMessage(typeof resp === 'string' ? resp : resp?.error || resp?.result?.error?.message || 'An error occurred');
     setToastOpen(true);
   }, []);
 
@@ -84,6 +84,7 @@ function App() {
   return (
     <>
       <Eventcalendar
+        className="md-google-calendar"
         clickToCreate={false}
         dragToCreate={false}
         exclusiveEndDates={true}

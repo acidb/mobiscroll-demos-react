@@ -1,4 +1,4 @@
-import { Button, Checkbox, Eventcalendar, Input, Popup, setOptions, Toast } from '@mobiscroll/react';
+import { Button, Checkbox, Eventcalendar, Input, Popup, setOptions, Toast /* localeImport */ } from '@mobiscroll/react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { dyndatetime } from '../../../../dyndatetime';
 
@@ -1445,7 +1445,7 @@ function App() {
           <img src="https://img.mobiscroll.com/demos/filter-no-result.png" alt="Empty list" style={{ width: '100px' }} />
           <p className="mbsc-font mbsc-margin mbsc-medium mbsc-italic mbsc-txt-muted">No resources match your search.</p>
           <p className="mbsc-margin mbsc-medium mbsc-italic mbsc-txt-muted">Adjust your filters or try a different keyword.</p>
-          <Button mbsc-button="true" variant="outline" onClick={resetFilters}>
+          <Button variant="outline" onClick={resetFilters}>
             Reset Filters
           </Button>
         </div>

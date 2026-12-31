@@ -1,4 +1,4 @@
-import { Eventcalendar, formatDate, Popup, setOptions } from '@mobiscroll/react';
+import { Eventcalendar, formatDate, Popup, setOptions /* localeImport */ } from '@mobiscroll/react';
 import { useCallback, useMemo, useState } from 'react';
 import { dyndatetime } from '../../../../dyndatetime';
 import './dynamic-resource-column-highlight-on-cell-hover.css';

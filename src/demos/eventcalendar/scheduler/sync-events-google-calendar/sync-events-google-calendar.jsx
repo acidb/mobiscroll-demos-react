@@ -43,7 +43,7 @@ function App() {
   const myView = useMemo(() => ({ scheduler: { type: 'week' } }), []);
 
   const onError = useCallback((resp) => {
-    setToastMessage(resp.error ? resp.error : resp.result.error.message);
+    setToastMessage(typeof resp === 'string' ? resp : resp?.error || resp?.result?.error?.message || 'An error occurred');
     setToastOpen(true);
   }, []);
 
@@ -261,6 +261,7 @@ function App() {
 
     const onSignedOut = () => {
       setIsLoggedIn(false);
+      setEditable(false);
       setCalendars([]);
       setCalendarIds([]);
       setCalendarData({});

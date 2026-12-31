@@ -89,6 +89,7 @@ function App() {
 
     const onSignedOut = () => {
       setIsLoggedIn(false);
+      setEditable(false);
       setCalendars([]);
       setCalendarIds([]);
       setCalendarData({});

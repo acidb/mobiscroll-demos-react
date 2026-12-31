@@ -33,22 +33,24 @@ function App() {
   const lastDay = useRef();
 
   const onError = useCallback((resp) => {
-    setToastMessage(resp.error ? resp.error : resp.result.error.message);
+    setToastMessage(typeof resp === 'string' ? resp : resp?.error || resp?.result?.error?.message || 'An error occurred');
     setToastOpen(true);
   }, []);
 
   const loadEvents = useCallback(() => {
-    setLoading(true);
-    googleCalendarSync
-      .getEvents(CALENDAR_ID, firstDay.current, lastDay.current)
-      .then((resp) => {
-        setLoading(false);
-        setEvents(resp);
-      })
-      .catch((error) => {
-        setLoading(false);
-        onError(error);
-      });
+    setTimeout(() => {
+      setLoading(true);
+      googleCalendarSync
+        .getEvents(CALENDAR_ID, firstDay.current, lastDay.current)
+        .then((resp) => {
+          setLoading(false);
+          setEvents(resp);
+        })
+        .catch((error) => {
+          setLoading(false);
+          onError(error);
+        });
+    });
   }, [firstDay, lastDay, onError]);
 
   const handlePageLoading = useCallback(

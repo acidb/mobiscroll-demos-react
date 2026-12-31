@@ -49,7 +49,7 @@ function App() {
   const myView = useMemo(() => ({ timeline: { type: 'week', eventDisplay: 'fill' } }), []);
 
   const onError = useCallback((resp) => {
-    setToastMessage(resp.error ? resp.error : resp.result.error.message);
+    setToastMessage(typeof resp === 'string' ? resp : resp?.error || resp?.result?.error?.message || 'An error occurred');
     setToastOpen(true);
   }, []);
 
@@ -323,6 +323,7 @@ function App() {
 
     const onSignedOut = () => {
       setIsLoggedIn(false);
+      setEditable(false);
       setCalendars([]);
       setCalendarIds([]);
       setCalendarData({});
@@ -350,6 +351,7 @@ function App() {
         dragToCreate={editable}
         dragToMove={editable}
         dragToResize={editable}
+        dragBetweenResources={false}
         resources={myResources}
         invalid={myInvalids}
         selectedDate={mySelectedDate}

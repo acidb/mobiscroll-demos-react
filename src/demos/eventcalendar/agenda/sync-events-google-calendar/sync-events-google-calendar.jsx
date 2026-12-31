@@ -39,7 +39,7 @@ function App() {
   const myView = useMemo(() => ({ agenda: { type: 'month' } }), []);
 
   const handleError = useCallback((resp) => {
-    setToastMessage(resp.error ? resp.error : resp.result.error.message);
+    setToastMessage(typeof resp === 'string' ? resp : resp?.error || resp?.result?.error?.message || 'An error occurred');
     setToastOpen(true);
   }, []);
 

@@ -32,22 +32,24 @@ function App() {
   const lastDay = useRef();
 
   const onError = useCallback((resp) => {
-    setToastMessage(resp.error ? resp.error : resp.result.error.message);
+    setToastMessage(typeof resp === 'string' ? resp : resp?.error || resp?.result?.error?.message || 'An error occurred');
     setToastOpen(true);
   }, []);
 
   const loadEvents = useCallback(() => {
-    setLoading(true);
-    googleCalendarSync
-      .getEvents(CALENDAR_ID, firstDay.current, lastDay.current)
-      .then((resp) => {
-        setLoading(false);
-        setEvents(resp);
-      })
-      .catch((error) => {
-        setLoading(false);
-        onError(error);
-      });
+    setTimeout(() => {
+      setLoading(true);
+      googleCalendarSync
+        .getEvents(CALENDAR_ID, firstDay.current, lastDay.current)
+        .then((resp) => {
+          setLoading(false);
+          setEvents(resp);
+        })
+        .catch((error) => {
+          setLoading(false);
+          onError(error);
+        });
+    });
   }, [firstDay, lastDay, onError]);
 
   const changeView = useCallback((event) => {
@@ -82,36 +84,39 @@ function App() {
     setCalView(calView);
   }, []);
 
-  const customWithNavButtons = useCallback(() => {
-    <>
-      <CalendarNav className="google-cal-header-nav" />
-      <div className="md-spinner">
-        <div className="md-spinner-blade"></div>
-        <div className="md-spinner-blade"></div>
-        <div className="md-spinner-blade"></div>
-        <div className="md-spinner-blade"></div>
-        <div className="md-spinner-blade"></div>
-        <div className="md-spinner-blade"></div>
-        <div className="md-spinner-blade"></div>
-        <div className="md-spinner-blade"></div>
-        <div className="md-spinner-blade"></div>
-        <div className="md-spinner-blade"></div>
-        <div className="md-spinner-blade"></div>
-        <div className="md-spinner-blade"></div>
-      </div>
-      <div className="google-cal-header-picker">
-        <SegmentedGroup value={view} onChange={changeView}>
-          <Segmented value="month">Month</Segmented>
-          <Segmented value="week">Week</Segmented>
-          <Segmented value="day">Day</Segmented>
-          <Segmented value="agenda">Agenda</Segmented>
-        </SegmentedGroup>
-      </div>
-      <CalendarPrev className="google-cal-header-prev" />
-      <CalendarToday className="google-cal-header-today" />
-      <CalendarNext className="google-cal-header-next" />
-    </>;
-  }, [changeView, view]);
+  const customWithNavButtons = useCallback(
+    () => (
+      <>
+        <CalendarNav className="google-cal-header-nav" />
+        <div className="md-spinner">
+          <div className="md-spinner-blade"></div>
+          <div className="md-spinner-blade"></div>
+          <div className="md-spinner-blade"></div>
+          <div className="md-spinner-blade"></div>
+          <div className="md-spinner-blade"></div>
+          <div className="md-spinner-blade"></div>
+          <div className="md-spinner-blade"></div>
+          <div className="md-spinner-blade"></div>
+          <div className="md-spinner-blade"></div>
+          <div className="md-spinner-blade"></div>
+          <div className="md-spinner-blade"></div>
+          <div className="md-spinner-blade"></div>
+        </div>
+        <div className="google-cal-header-picker">
+          <SegmentedGroup value={view} onChange={changeView}>
+            <Segmented value="month">Month</Segmented>
+            <Segmented value="week">Week</Segmented>
+            <Segmented value="day">Day</Segmented>
+            <Segmented value="agenda">Agenda</Segmented>
+          </SegmentedGroup>
+        </div>
+        <CalendarPrev className="google-cal-header-prev" />
+        <CalendarToday className="google-cal-header-today" />
+        <CalendarNext className="google-cal-header-next" />
+      </>
+    ),
+    [changeView, view],
+  );
 
   const handlePageLoading = useCallback(
     (event) => {

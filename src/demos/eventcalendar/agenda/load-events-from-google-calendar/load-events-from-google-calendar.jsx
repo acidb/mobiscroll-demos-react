@@ -35,24 +35,24 @@ function App() {
   const lastDay = useRef();
 
   const handleError = useCallback((resp) => {
-    setToastMessage(resp.error ? resp.error : resp.result.error.message);
+    setToastMessage(typeof resp === 'string' ? resp : resp?.error || resp?.result?.error?.message || 'An error occurred');
     setToastOpen(true);
   }, []);
 
   const loadEvents = useCallback(() => {
     setTimeout(() => {
       setLoading(true);
+      googleCalendarSync
+        .getEvents(CALENDAR_ID, firstDay.current, lastDay.current)
+        .then((resp) => {
+          setEvents(resp);
+          setLoading(false);
+        })
+        .catch((error) => {
+          setLoading(false);
+          handleError(error);
+        });
     });
-    googleCalendarSync
-      .getEvents(CALENDAR_ID, firstDay.current, lastDay.current)
-      .then((resp) => {
-        setEvents(resp);
-        setLoading(false);
-      })
-      .catch((error) => {
-        setLoading(false);
-        handleError(error);
-      });
   }, [handleError]);
 
   const changeView = useCallback((event) => {

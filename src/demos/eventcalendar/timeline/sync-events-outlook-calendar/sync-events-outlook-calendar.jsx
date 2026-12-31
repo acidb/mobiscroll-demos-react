@@ -66,6 +66,10 @@ function App() {
     setSelectedDate(new Date());
   }, []);
 
+  const handleSelectedDateChange = useCallback((event) => {
+    setSelectedDate(event.date);
+  }, []);
+
   const signIn = useCallback(() => {
     outlookCalendarSync.signIn().catch(onError);
   }, [onError]);
@@ -316,6 +320,7 @@ function App() {
 
     const onSignedOut = () => {
       setIsLoggedIn(false);
+      setEditable(false);
       setCalendars([]);
       setCalendarIds([]);
       setCalendarData({});
@@ -343,6 +348,7 @@ function App() {
         dragToCreate={editable}
         dragToMove={editable}
         dragToResize={editable}
+        dragBetweenResources={false}
         resources={myResources}
         invalid={myInvalids}
         selectedDate={mySelectedDate}
@@ -351,6 +357,7 @@ function App() {
         onEventCreate={handleEventCreate}
         onEventUpdate={handleEventUpdate}
         onEventDelete={handleEventDelete}
+        onSelectedDateChange={handleSelectedDateChange}
       ></Eventcalendar>
       <Popup
         isOpen={isPopupOpen}
