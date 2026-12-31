@@ -19,15 +19,15 @@ function App() {
                 labelStyle="stacked"
                 startIcon="material-email"
                 placeholder="With error styling"
-                error="true"
+                error={true}
                 label="Email"
               ></Input>
               <Input
                 inputStyle="underline"
                 labelStyle="stacked"
                 startIcon="lock2"
-                passwordToggle="true"
-                error="true"
+                passwordToggle={true}
+                error={true}
                 errorMessage="An error occurred"
                 type="password"
                 placeholder="With icons and error message"
@@ -60,15 +60,15 @@ function App() {
                 labelStyle="inline"
                 startIcon="material-email"
                 placeholder="With error styling"
-                error="true"
+                error={true}
                 label="Email"
               ></Input>
               <Input
                 inputStyle="underline"
                 labelStyle="inline"
                 startIcon="lock2"
-                passwordToggle="true"
-                error="true"
+                passwordToggle={true}
+                error={true}
                 errorMessage="An error occurred"
                 type="password"
                 placeholder="With icons and error message"
@@ -101,15 +101,15 @@ function App() {
                 labelStyle="floating"
                 startIcon="material-email"
                 placeholder="With error styling"
-                error="true"
+                error={true}
                 label="Email"
               ></Input>
               <Input
                 inputStyle="underline"
                 labelStyle="floating"
                 startIcon="lock2"
-                passwordToggle="true"
-                error="true"
+                passwordToggle={true}
+                error={true}
                 errorMessage="An error occurred"
                 type="password"
                 placeholder="With icons and error message"
@@ -144,15 +144,15 @@ function App() {
                 labelStyle="stacked"
                 startIcon="material-email"
                 placeholder="With error styling"
-                error="true"
+                error={true}
                 label="Email"
               ></Input>
               <Input
                 inputStyle="box"
                 labelStyle="stacked"
                 startIcon="lock2"
-                passwordToggle="true"
-                error="true"
+                passwordToggle={true}
+                error={true}
                 errorMessage="An error occurred"
                 type="password"
                 placeholder="With icons and error message"
@@ -185,15 +185,15 @@ function App() {
                 labelStyle="inline"
                 startIcon="material-email"
                 placeholder="With error styling"
-                error="true"
+                error={true}
                 label="Email"
               ></Input>
               <Input
                 inputStyle="box"
                 labelStyle="inline"
                 startIcon="lock2"
-                passwordToggle="true"
-                error="true"
+                passwordToggle={true}
+                error={true}
                 errorMessage="An error occurred"
                 type="password"
                 placeholder="With icons and error message"
@@ -226,15 +226,15 @@ function App() {
                 labelStyle="floating"
                 startIcon="material-email"
                 placeholder="With error styling"
-                error="true"
+                error={true}
                 label="Email"
               ></Input>
               <Input
                 inputStyle="box"
                 labelStyle="floating"
                 startIcon="lock2"
-                passwordToggle="true"
-                error="true"
+                passwordToggle={true}
+                error={true}
                 errorMessage="An error occurred"
                 type="password"
                 placeholder="With icons and error message"
@@ -269,15 +269,15 @@ function App() {
                 labelStyle="stacked"
                 startIcon="material-email"
                 placeholder="With error styling"
-                error="true"
+                error={true}
                 label="Email"
               ></Input>
               <Input
                 inputStyle="outline"
                 labelStyle="stacked"
                 startIcon="lock2"
-                passwordToggle="true"
-                error="true"
+                passwordToggle={true}
+                error={true}
                 errorMessage="An error occurred"
                 type="password"
                 placeholder="With icons and error message"
@@ -310,15 +310,15 @@ function App() {
                 labelStyle="inline"
                 startIcon="material-email"
                 placeholder="With error styling"
-                error="true"
+                error={true}
                 label="Email"
               ></Input>
               <Input
                 inputStyle="outline"
                 labelStyle="inline"
                 startIcon="lock2"
-                passwordToggle="true"
-                error="true"
+                passwordToggle={true}
+                error={true}
                 errorMessage="An error occurred"
                 type="password"
                 placeholder="With icons and error message"
@@ -351,15 +351,15 @@ function App() {
                 labelStyle="floating"
                 startIcon="material-email"
                 placeholder="With error styling"
-                error="true"
+                error={true}
                 label="Email"
               ></Input>
               <Input
                 inputStyle="outline"
                 labelStyle="floating"
                 startIcon="lock2"
-                passwordToggle="true"
-                error="true"
+                passwordToggle={true}
+                error={true}
                 errorMessage="An error occurred"
                 type="password"
                 placeholder="With icons and error message"

@@ -147,6 +147,7 @@ function App() {
   return (
     <Eventcalendar
       // drag
+      height={270}
       view={myView}
       data={myEvents}
     />

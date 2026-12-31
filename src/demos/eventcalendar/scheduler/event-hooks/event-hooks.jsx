@@ -60,6 +60,8 @@ function App() {
   const dragData1 = useMemo(
     () => ({
       title: 'External drag 1',
+      start: '08:00',
+      end: '09:00',
       color: '#ffdab8',
     }),
     [],
@@ -68,6 +70,8 @@ function App() {
   const dragData2 = useMemo(
     () => ({
       title: 'External drag 2',
+      start: '08:00',
+      end: '09:00',
       color: '#ddfcf7',
     }),
     [],

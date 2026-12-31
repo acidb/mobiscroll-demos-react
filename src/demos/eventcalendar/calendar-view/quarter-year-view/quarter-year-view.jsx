@@ -62,6 +62,7 @@ function App() {
       data={myEvents}
       view={myView}
       height={calendarHeight}
+      refDate="1970-01-01"
       renderHeader={calendarHeader}
       dragToCreate={true}
       dragToMove={true}
