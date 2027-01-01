@@ -466,7 +466,8 @@ function App() {
       let costs = 0;
 
       if (events) {
-        for (const event of events) {
+        // Count an order with several resources only once
+        for (const event of new Set(events)) {
           costs += event.cost;
         }
       }

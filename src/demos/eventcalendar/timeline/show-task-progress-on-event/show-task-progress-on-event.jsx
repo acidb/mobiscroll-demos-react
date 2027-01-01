@@ -331,8 +331,10 @@ function App() {
 
         const eventId = progressArrow.dataset.eventId;
         const eventToUpdate = myEvents.find((event) => event.id === eventId);
-        eventToUpdate.progress = newProgress;
-        updateEvent(eventToUpdate);
+        if (newProgress !== undefined) {
+          eventToUpdate.progress = newProgress;
+          updateEvent(eventToUpdate);
+        }
 
         setTimeout(() => {
           isDraggingProgress.current = false;
