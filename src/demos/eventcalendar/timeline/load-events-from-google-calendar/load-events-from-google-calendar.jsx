@@ -14,7 +14,6 @@ function App() {
   const [toastMessage, setToastMessage] = useState('');
   const firstDay = useRef();
   const lastDay = useRef();
-  const lastRequest = useRef(0);
 
   const calView = useMemo(
     () => ({
@@ -47,26 +46,15 @@ function App() {
   }, []);
 
   const loadEvents = useCallback(() => {
-    const request = ++lastRequest.current;
-
     googleCalendarSync
       .getEvents(calendarIds, firstDay.current, lastDay.current)
       .then((resp) => {
-        // Skip outdated answers: only the last request counts
-        if (request !== lastRequest.current) {
-          return;
-        }
-
         resp.forEach((event) => {
           event.resource = event.googleCalendarId;
         });
         setEvents(resp);
       })
-      .catch((error) => {
-        if (request === lastRequest.current) {
-          onError(error);
-        }
-      });
+      .catch(onError);
   }, [calendarIds, firstDay, lastDay, onError]);
 
   const handlePageLoading = useCallback(

@@ -1,5 +1,5 @@
 import { Datepicker, getJson, Page, setOptions /* localeImport */ } from '@mobiscroll/react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { dyndatetime } from '../../../../dyndatetime';
 import './appointment-booking.css';
 
@@ -18,21 +18,13 @@ function App() {
   const [datetimeInvalid, setDatetimeInvalid] = useState([]);
   const [multipleLabels, setMultipleLabels] = useState([]);
   const [multipleInvalid, setMultipleInvalid] = useState([]);
-  const lastSingle = useRef(null);
-  const lastDatetime = useRef(null);
-  const lastMultiple = useRef(null);
 
   const handlePageLoadingSingle = useCallback((args) => {
     const d = args.firstDay;
     const invalid = [];
     const labels = [];
 
-    lastSingle.current = d;
     getJson('https://node.mobiscroll.com/trial/getprices/?year=' + d.getFullYear() + '&month=' + d.getMonth(), (bookings) => {
-      // Skip a late answer for an earlier page
-      if (d !== lastSingle.current) {
-        return;
-      }
       for (let i = 0; i < bookings.length; ++i) {
         const booking = bookings[i];
         const d = new Date(booking.d);
@@ -57,12 +49,7 @@ function App() {
     const invalid = [];
     const labels = [];
 
-    lastDatetime.current = d;
     getJson('https://node.mobiscroll.com/trial/getbookingtime/?year=' + d.getFullYear() + '&month=' + d.getMonth(), (bookings) => {
-      // Skip a late answer for an earlier page
-      if (d !== lastDatetime.current) {
-        return;
-      }
       for (let i = 0; i < bookings.length; ++i) {
         const booking = bookings[i];
         const d = new Date(booking.d);
@@ -88,12 +75,7 @@ function App() {
     const invalid = [];
     const labels = [];
 
-    lastMultiple.current = d;
     getJson('https://node.mobiscroll.com/trial/getbookings/?year=' + d.getFullYear() + '&month=' + d.getMonth(), (bookings) => {
-      // Skip a late answer for an earlier page
-      if (d !== lastMultiple.current) {
-        return;
-      }
       for (let i = 0; i < bookings.length; ++i) {
         const booking = bookings[i];
         const d = new Date(booking.d);

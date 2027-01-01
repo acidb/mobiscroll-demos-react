@@ -20,6 +20,7 @@ setOptions({
 
 function App() {
   const [calendarData, setCalendarData] = useState([]);
+  const [calendarIds, setCalendarIds] = useState([]);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isLoading, setLoading] = useState(false);
   const [isPopupOpen, setPopupOpen] = useState(false);
@@ -33,9 +34,6 @@ function App() {
   const buttonRef = useRef();
   const startDate = useRef();
   const endDate = useRef();
-  const calendarIds = useRef([]);
-  const lastRequest = useRef(0);
-  const lastSession = useRef(0);
   const timer = useRef();
 
   const myView = useMemo(() => ({ agenda: { type: 'month' } }), []);
@@ -44,31 +42,6 @@ function App() {
     setToastMessage(resp.message);
     setToastOpen(true);
   }, []);
-
-  const loadEvents = useCallback(() => {
-    const request = ++lastRequest.current;
-
-    setLoading(true);
-    // An error that getEvents() throws at once goes to the same catch
-    Promise.resolve()
-      .then(() => outlookCalendarSync.getEvents(calendarIds.current, startDate.current, endDate.current))
-      .then((resp) => {
-        // Skip outdated answers: only the last request counts
-        if (request !== lastRequest.current) {
-          return;
-        }
-
-        // Leave out the calendars that were switched off in the meantime
-        setEvents(resp.filter((event) => calendarIds.current.includes(event.outlookCalendarId)));
-        setLoading(false);
-      })
-      .catch((error) => {
-        if (request === lastRequest.current) {
-          setLoading(false);
-          handleError(error);
-        }
-      });
-  }, [handleError]);
 
   const handleToastClose = useCallback(() => {
     setToastOpen(false);
@@ -88,12 +61,22 @@ function App() {
       endDate.current = args.viewEnd;
       clearTimeout(timer.current);
       timer.current = setTimeout(() => {
-        if (calendarIds.current.length) {
-          loadEvents();
+        if (outlookCalendarSync.isSignedIn()) {
+          setLoading(true);
+          outlookCalendarSync
+            .getEvents(calendarIds, startDate.current, endDate.current)
+            .then((resp) => {
+              setEvents(resp);
+              setLoading(false);
+            })
+            .catch((error) => {
+              setLoading(false);
+              handleError(error);
+            });
         }
       }, 200);
     },
-    [loadEvents],
+    [calendarIds, handleError],
   );
 
   const toggleCalendar = useCallback(
@@ -103,14 +86,24 @@ function App() {
       const updatedCalendarData = { ...calendarData, [calendarId]: { ...calendarData[calendarId], checked } };
       setCalendarData(updatedCalendarData);
       if (checked) {
-        calendarIds.current = [...calendarIds.current, calendarId];
-        loadEvents();
+        setLoading(true);
+        setCalendarIds((oldCalendarIds) => [...oldCalendarIds, calendarId]);
+        outlookCalendarSync
+          .getEvents([calendarId], startDate.current, endDate.current)
+          .then((events) => {
+            setLoading(false);
+            setEvents((oldEvents) => [...oldEvents, ...events]);
+          })
+          .catch((error) => {
+            setLoading(false);
+            handleError(error);
+          });
       } else {
-        calendarIds.current = calendarIds.current.filter((id) => id !== calendarId);
+        setCalendarIds((oldCalendarIds) => oldCalendarIds.filter((id) => id !== calendarId));
         setEvents((oldEvents) => oldEvents.filter((event) => event.outlookCalendarId !== calendarId));
       }
     },
-    [calendarData, loadEvents],
+    [calendarData, handleError],
   );
 
   const openPopup = useCallback(() => {
@@ -154,17 +147,10 @@ function App() {
 
   useEffect(() => {
     const onSignedIn = () => {
-      const session = ++lastSession.current;
-
       setIsLoggedIn(true);
       outlookCalendarSync
         .getCalendars()
         .then((calendars) => {
-          // Skip the answer after a log-out
-          if (session !== lastSession.current) {
-            return;
-          }
-
           const newCalendarIds = [];
           const newCalendarData = {};
 
@@ -175,26 +161,26 @@ function App() {
             newCalendarData[c.id] = { checked: true };
           }
 
-          calendarIds.current = newCalendarIds;
+          setCalendarIds(newCalendarIds);
           setCalendarData(newCalendarData);
           setCalendars(calendars);
+          setLoading(true);
 
-          loadEvents();
+          return outlookCalendarSync.getEvents(newCalendarIds, startDate.current, endDate.current);
+        })
+        .then((events) => {
+          setEvents(events);
+          setLoading(false);
         })
         .catch((error) => {
-          if (session === lastSession.current) {
-            handleError(error);
-          }
+          setLoading(false);
+          handleError(error);
         });
     };
 
     const onSignedOut = () => {
-      // The answers of running requests are outdated too
-      ++lastRequest.current;
-      ++lastSession.current;
-      setLoading(false);
       setCalendars([]);
-      calendarIds.current = [];
+      setCalendarIds([]);
       setCalendarData({});
       setIsLoggedIn(false);
       setEvents([]);
@@ -208,7 +194,7 @@ function App() {
       onSignedIn: onSignedIn,
       onSignedOut: onSignedOut,
     });
-  }, [handleError, loadEvents]);
+  }, [handleError]);
 
   return (
     <>
