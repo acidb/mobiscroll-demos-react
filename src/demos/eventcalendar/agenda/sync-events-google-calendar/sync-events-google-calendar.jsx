@@ -226,7 +226,7 @@ function App() {
         </div>
         <div className="mbsc-form-group-inset">
           <Button className="mbsc-button-block" onClick={signOut}>
-            Sign out of my account
+            Log out of my account
           </Button>
         </div>
       </Popup>

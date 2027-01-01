@@ -140,7 +140,7 @@ function App() {
             </Button>
           ) : (
             <Button onClick={signIn} className="md-sync-events-outlook-button">
-              Sync my outlook calendars
+              Sync my Outlook calendars
             </Button>
           )}
           <Button onClick={navigate}>Today</Button>
@@ -372,7 +372,8 @@ function App() {
       >
         <div className="mbsc-form-group-inset mbsc-align-center">
           <p className="mbsc-italic mbsc-txt-muted">
-            Editing events sync back to your calendar when enabled. You&#39;ll be asked for confirmation on every action.
+            Editing events sync back to your calendar when enabled. You&#39;ll be asked for confirmation before an event is updated or
+            deleted.
           </p>
         </div>
         <div className="mbsc-form-group-inset">
