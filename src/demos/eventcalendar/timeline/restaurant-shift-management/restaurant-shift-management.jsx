@@ -2040,7 +2040,7 @@ function App() {
   );
 
   const isDouble = useCallback((event, inst) => {
-    const date = event.start.setHours(0);
+    const date = new Date(event.start).setHours(0);
     const events = inst.getEvents(date);
     const ev = events.find((e) => new Date(e.start).setHours(0) === date && e.resource === event.resource && e.slot === event.slot);
     return ev;

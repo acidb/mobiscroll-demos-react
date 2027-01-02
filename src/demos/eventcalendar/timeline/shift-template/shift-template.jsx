@@ -220,11 +220,11 @@ function App() {
       const index = shifts.findIndex((x) => x.id === event.id);
       const newShifts = [...shifts];
 
-      newShifts.splice(index, 1, { ...event, title: event.slot === 1 ? '07:00 - 13:00' : '12:00 - 18:00' });
+      newShifts.splice(index, 1, { ...event, ...extendMyDefaultEvent(event) });
       setShifts(newShifts);
       return false;
     },
-    [shifts],
+    [extendMyDefaultEvent, shifts],
   );
 
   return (

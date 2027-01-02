@@ -305,15 +305,16 @@ function App() {
             if (+event.start === +new Date(sh.start)) {
               shouldReturn = true;
             }
-            sh.resource = draggedEventResource;
-            conflicts[i] = sh;
+            conflicts[i] = { ...sh, resource: draggedEventResource };
           } else {
-            sh.start = draggedEventStart;
-            sh.end = draggedEventEnd;
             const start = new Date(draggedEventStart);
-            sh.title = getTitle(start.getHours());
-            sh.color = getColor(start.getHours());
-            conflicts[i] = sh;
+            conflicts[i] = {
+              ...sh,
+              start: draggedEventStart,
+              end: draggedEventEnd,
+              title: getTitle(start.getHours()),
+              color: getColor(start.getHours()),
+            };
           }
         });
         if (shouldReturn) {
