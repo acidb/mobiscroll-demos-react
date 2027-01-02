@@ -147,6 +147,8 @@ function App() {
       {
         text: 'OK',
         keyCode: 'enter',
+        // At least one participant is required
+        disabled: !participants.length,
         handler: () => {
           const updatedEvent = { ...tempEvent, resource: participants, title };
 

@@ -95,7 +95,8 @@ function App() {
       notes: notes,
       start: tempMeal.start,
       end: tempMeal.end,
-      resource: tempMeal.resource,
+      resource: type,
+      allDay: true,
     };
     if (isEdit) {
       // Update the event in the list
@@ -110,7 +111,7 @@ function App() {
     }
     // Close the popup
     setPopupOpen(false);
-  }, [isEdit, myMeals, calories, notes, name, tempMeal]);
+  }, [isEdit, myMeals, calories, notes, name, tempMeal, type]);
 
   const deleteEvent = useCallback(
     (event) => {
@@ -188,14 +189,9 @@ function App() {
     [loadPopupForm],
   );
 
-  const typeChange = useCallback(
-    (ev) => {
-      const value = +ev.target.value;
-      setType(value);
-      setTempMeal({ ...tempMeal, resource: value });
-    },
-    [tempMeal],
-  );
+  const typeChange = useCallback((ev) => {
+    setType(+ev.target.value);
+  }, []);
 
   const handleEventDeleted = useCallback(
     (args) => {
