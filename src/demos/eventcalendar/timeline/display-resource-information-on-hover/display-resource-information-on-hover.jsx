@@ -395,6 +395,8 @@ function App() {
       <Popup
         ref={popupRef}
         display="anchored"
+        focusOnOpen={false}
+        scrollLock={false}
         showOverlay={false}
         touchUi={false}
         width={280}

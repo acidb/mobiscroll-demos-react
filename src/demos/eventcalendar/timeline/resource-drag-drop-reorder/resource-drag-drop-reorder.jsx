@@ -148,6 +148,7 @@ function App() {
   const cancelReorder = useCallback(() => {
     setReorder(false);
     setResources([...myResources]);
+    setTempResources(myResources);
     setMyView({ timeline: { type: 'month', resourceReorder: false } });
     setMessage('Resource order canceled');
     setToastOpen(true);
