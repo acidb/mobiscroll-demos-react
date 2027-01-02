@@ -259,6 +259,15 @@ function App() {
     }
   }, []);
 
+  const handleEventDelete = useCallback((args) => {
+    const lists = { draggable: setDraggableTasks, sortable: setSortableTasks, dragula: setDragulaTasks };
+    const setTasks = lists[args.event.list];
+    // Only for the Delete key: a task dragged to a list is added when it's dropped
+    if (setTasks && args.domEvent.type === 'keydown') {
+      setTasks((tasks) => [...tasks, args.event]);
+    }
+  }, []);
+
   const handleEventDeleted = useCallback((args) => {
     setToastMessage(args.event.title + ' unscheduled');
     setToastOpen(true);
@@ -370,7 +379,7 @@ function App() {
                 <div className="mbsc-txt-muted mds-third-party-list-title">Event list</div>
                 <Dropcontainer onItemDrop={handleItemDrop} element={dropCont}>
                   {myDraggableTasks.map((task) => (
-                    <Task key={task.id} data={task} isDraggable />
+                    <Task key={task.id} data={{ ...task, list: 'draggable' }} isDraggable />
                   ))}
                 </Dropcontainer>
               </div>
@@ -391,7 +400,7 @@ function App() {
                 <div className="mds-third-party-list-title mbsc-txt-muted">Event list</div>
                 <div className="mbsc-flex-col mbsc-flex-1-0" ref={setSortableTaskCont}>
                   {mySortableTasks.map((task) => (
-                    <Task key={task.id} data={task} />
+                    <Task key={task.id} data={{ ...task, list: 'sortable' }} />
                   ))}
                 </div>
               </div>
@@ -414,7 +423,7 @@ function App() {
                 <div className="mds-third-party-list-title mbsc-txt-muted">Event list</div>
                 <div className="mbsc-flex-col mbsc-flex-1-0" ref={setDragulaTaskCont}>
                   {myDragulaTasks.map((task) => (
-                    <Task key={task.id} data={task} />
+                    <Task key={task.id} data={{ ...task, list: 'dragula' }} />
                   ))}
                 </div>
               </div>
@@ -443,6 +452,7 @@ function App() {
             externalResourceDrop={true}
             onEventCreated={handleEventCreated}
             onResourceCreated={handleResourceCreated}
+            onEventDelete={handleEventDelete}
             onEventDeleted={handleEventDeleted}
           />
         </div>
