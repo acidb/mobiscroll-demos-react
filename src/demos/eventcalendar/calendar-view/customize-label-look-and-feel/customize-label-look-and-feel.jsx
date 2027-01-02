@@ -26,14 +26,14 @@ function App() {
   const customLabel = useCallback(
     (data) =>
       data.isMultiDay ? (
-        <div style={{ background: data.original.color, color: '#000' }} className="multi-day-event">
-          {data.original.title}
+        <div className="mds-custom-label mds-custom-label-long" style={{ background: data.original.color }}>
+          <div className="mds-custom-label-title">{data.original.title}</div>
         </div>
       ) : (
-        <>
-          <div className="single-day-event-dot" style={{ background: data.original.color }}></div>
-          <div className="single-day-event">{data.original.title}</div>
-        </>
+        <div className="mds-custom-label" style={{ background: data.original.color }}>
+          <div className="mds-custom-label-time">{data.start}</div>
+          <div className="mds-custom-label-title">{data.original.title}</div>
+        </div>
       ),
     [],
   );
