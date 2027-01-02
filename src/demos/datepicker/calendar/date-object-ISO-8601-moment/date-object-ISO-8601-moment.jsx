@@ -73,6 +73,7 @@ function App() {
         </div>
         <Datepicker
           returnFormat="moment"
+          moment={moment}
           value={momentObj}
           onChange={handleMomentChange}
           inputStyle="outline"

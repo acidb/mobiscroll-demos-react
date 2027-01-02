@@ -242,6 +242,8 @@ function App() {
     setToastMessage(args.event.title + ' unscheduled');
     setToastOpen(true);
     setEvents((prevEvents) => prevEvents.filter((item) => item.id !== args.event.id));
+    args.event.unscheduled = true;
+    setAppointments((prevAppointments) => [...prevAppointments, args.event]);
   }, []);
 
   const handleEventDragEnter = useCallback(() => {
@@ -261,11 +263,7 @@ function App() {
     setColors([]);
   }, []);
 
-  const handleItemDrop = useCallback((args) => {
-    if (args.data) {
-      args.data.unscheduled = true;
-      setAppointments((prevAppointments) => [...prevAppointments, args.data]);
-    }
+  const handleItemDrop = useCallback(() => {
     setContBg('');
   }, []);
 
